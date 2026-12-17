@@ -41,6 +41,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)
 <button class="card" onclick="openSite('https://www.wikipedia.org')">📚<b>Wikipedia</b><small>May block embedding</small></button>
 <button class="card" onclick="openSite('https://www.google.com')">🔎<b>Google</b><small>May block embedding</small></button>
 </div></section>
+<section class="resultsPage" id="resultsPage"></section>
 <section class="framewrap" id="frameWrap"><div class="framehint">If this page is blank or refuses to load, the website may block being shown inside another site. <button id="openExternal" type="button">Open this page in a new browser tab ↗</button></div><iframe id="page" title="Website view" referrerpolicy="no-referrer"></iframe></section>
 </main><div class="notice">Some websites block display inside another page, so they open in a separate tab. Trailer Park Internet does not bypass website or network restrictions.</div>
 <script>
@@ -90,7 +91,6 @@ async function search(query){
       const snippet=document.createElement('p');snippet.textContent=item.snippet||'';
       article.append(link,url,snippet);list.append(article);
     });
-    recent=[...recent.filter(x=>x!=='search:'+query),'search:'+query].slice(0,40);save();
   }catch(error){panel.innerHTML='<h1>Search unavailable</h1><p>'+escapeHtml(error.message)+'</p><button class="primary" onclick="search('+JSON.stringify(query).replace(/</g,'\\u003c')+')">Try again</button>';}
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
