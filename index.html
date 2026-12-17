@@ -15,7 +15,7 @@ header{height:55px;display:flex;align-items:center;gap:11px;padding:0 17px;backg
 .tool{width:34px;height:34px;border:1px solid transparent;border-radius:9px;background:transparent;color:#d0d8ec;font-size:18px;cursor:pointer}.tool:hover,.tool.on{background:var(--panel2);border-color:var(--line)}
 .addresswrap{height:38px;display:flex;align-items:center;gap:9px;flex:1;min-width:80px;padding:0 12px;background:#0b1220;border:1px solid #34415f;border-radius:11px}.addresswrap span{color:#91a0c2}.address{width:100%;border:0;outline:0;background:transparent;color:white;font:inherit;font-size:13px}
 .go{height:36px;padding:0 17px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:750;cursor:pointer}
-main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}.welcome{margin:auto;width:min(680px,calc(100% - 34px));text-align:center;padding:28px 0}.welcome.home-bg{margin:0;width:100%;height:100%;max-width:none;padding:42px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;background-image:linear-gradient(rgba(5,8,15,.66),rgba(5,8,15,.78)),url('https://2023demon170.github.io/cloudbrowse/rickys-car.webp');background-size:cover;background-position:center 48%;background-repeat:no-repeat}.welcome.home-bg h1{color:#fff;text-shadow:0 2px 12px #000}.welcome.home-bg p{color:#e0e5ef;text-shadow:0 1px 8px #000}.welcome.home-bg .cards{width:min(760px,100%)}.welcome.home-bg .card{background:rgba(12,17,27,.82);backdrop-filter:blur(5px);border-color:rgba(220,230,255,.25)}.hero{font-size:38px}.welcome h1{font-size:25px;margin:8px 0}.welcome p{margin:0 auto 22px;color:var(--muted);max-width:500px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}.welcome{margin:auto;width:min(680px,calc(100% - 34px));text-align:center;padding:28px 0}.welcome.home-bg{margin:0;width:100%;height:100%;max-width:none;padding:42px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;background-image:linear-gradient(rgba(5,8,15,.66),rgba(5,8,15,.78)),url('./rickys-car.webp');background-size:cover;background-position:center 48%;background-repeat:no-repeat}.welcome.home-bg h1{color:#fff;text-shadow:0 2px 12px #000}.welcome.home-bg p{color:#e0e5ef;text-shadow:0 1px 8px #000}.welcome.home-bg .cards{width:min(760px,100%)}.welcome.home-bg .card{background:rgba(12,17,27,.82);backdrop-filter:blur(5px);border-color:rgba(220,230,255,.25)}.hero{font-size:38px}.welcome h1{font-size:25px;margin:8px 0}.welcome p{margin:0 auto 22px;color:var(--muted);max-width:500px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.card{padding:15px 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);cursor:pointer}.card:hover{border-color:#7586ed;background:#19243b}.card b{display:block;margin-top:7px}.card small{color:var(--muted)}
 .framewrap{display:none;flex:1;min-height:0;flex-direction:column}.framehint{padding:7px 12px;background:#182238;border-bottom:1px solid var(--line);color:#c5cee3;font-size:11px}.framehint button{margin-left:8px;border:0;border-radius:7px;padding:5px 9px;background:var(--accent);color:#101426;font-weight:700;cursor:pointer}.framewrap iframe{flex:1;min-height:0;width:100%;border:0;background:white}.resultsPage{display:none;overflow:auto;flex:1;padding:24px max(18px,calc((100% - 820px)/2));}.resultsPage h1{font-size:24px}.resultItem{padding:15px 0;border-bottom:1px solid var(--line)}.resultItem a{color:#9eafff;font-size:16px;font-weight:700;text-decoration:none}.resultItem a:hover{text-decoration:underline}.resultItem p{color:var(--muted);margin:6px 0 0}.backendNote{color:var(--muted);font-size:12px;margin-top:15px}
 .toolsrow{display:flex;align-items:center;gap:8px;padding:7px 13px;background:#0e1523;border-bottom:1px solid var(--line);min-height:38px}.toolsrow button{border:0;background:transparent;color:#b9c5df;cursor:pointer;font-size:12px}.toolsrow button:hover{color:white}.toolsrow .saved{color:var(--good)}
@@ -47,7 +47,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)
 <script>
 const $=id=>document.getElementById(id), address=$('address'), frame=$('page');
 let tabs=[],active=0;
-let searchBackend=localStorage.getItem('tpi-search-backend')||'';
+let searchBackend=localStorage.getItem('tpi-search-backend')||'https://trayler-prk-internt.onrender.com';
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
 let bookmarks=read('cb-bookmarks',[]),recent=read('cb-history',[]);
 function save(){localStorage.setItem('cb-bookmarks',JSON.stringify(bookmarks));localStorage.setItem('cb-history',JSON.stringify(recent))}
@@ -59,15 +59,20 @@ function closeTab(i){if(tabs.length===1){tabs[0]=makeTab();active=0}else{tabs.sp
 function normalize(v){v=v.trim();if(!v)return '';if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v)){v=v.includes('.')&&!v.includes(' ')?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v)}try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
 function navigate(){
   const raw=address.value.trim();
-  if(!raw){return}
-  const looksLikeAddress=/^(https?:\\/\\/|[a-zA-Z0-9-]+\\.)/.test(raw)&&!raw.includes(' ');
-  if(!looksLikeAddress){
+  if(!raw)return;
+  if(raw.includes(' ') || (!raw.includes('.') && !/^https?:/i.test(raw))){
     search(raw);
     return;
   }
-  const url=normalize(raw);
-  if(!url){alert('Enter a valid website address or search phrase.');return}
-  load(url,true);
+  let candidate=raw;
+  if(!/^https?:\\/\\//i.test(candidate)) candidate='https://'+candidate;
+  try{
+    const parsed=new URL(candidate);
+    if(!['http:','https:'].includes(parsed.protocol)) throw new Error();
+    load(parsed.href,true);
+  }catch{
+    search(raw);
+  }
 }
 function openSite(url){address.value=url;load(url,true)}
 async function search(query){
@@ -127,17 +132,21 @@ function openExternal(url){
 }
 
 function showHome(){
-  $('resultsPage').style.display='none';$('welcome').classList.add('home-bg');
+  $('resultsPage').style.display='none';
+  $('welcome').classList.add('home-bg');
   frame.src='about:blank';
   $('frameWrap').style.display='none';
   $('welcome').style.display='block';
   $('welcome').innerHTML =
     '<div class="hero">🌙</div><h1>A quieter corner of the dark web</h1>' +
-    '<p>Search with DuckDuckGo or enter a website address. Your tabs, bookmarks and recent history stay on this device.</p>' +
+    '<p>Ricky and Julians online dope buisness. Search the web or open one of your go-to sites.</p>' +
     '<div class="cards">' +
-    '<button class="card" onclick="openSite(\'https://example.com\')">🌐<b>Example site</b><small>Embedding demo</small></button>' +
-    '<button class="card" onclick="openSite(\'https://www.wikipedia.org\')">📚<b>Wikipedia</b><small>May block embedding</small></button>' +
-    '<button class="card" onclick="openSite(\'https://www.google.com\')">🔎<b>Google</b><small>May block embedding</small></button>' +
+    '<button class="card" onclick="openSite(\'https://chatgpt.com\')">🤖<b>ChatGPT</b><small>AI assistant</small></button>' +
+    '<button class="card" onclick="openSite(\'https://gemini.google.com\')">✨<b>Google Gemini</b><small>AI assistant</small></button>' +
+    '<button class="card" onclick="openSite(\'https://www.netflix.com\')">🎬<b>Netflix</b><small>Streaming</small></button>' +
+    '<button class="card" onclick="openSite(\'https://www.facebook.com\')">👥<b>Facebook</b><small>Social</small></button>' +
+    '<button class="card" onclick="openSite(\'https://www.wikipedia.org\')">📚<b>Wikipedia</b><small>Reference</small></button>' +
+    '<button class="card" onclick="openSite(\'https://www.google.com\')">🔎<b>Google</b><small>Search</small></button>' +
     '</div>';
   address.value='';
   $('bookmarkBtn').textContent='☆';
