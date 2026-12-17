@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trailer Park Internt</title>
+<meta name="theme-color" content="#090d16">
+<meta name="description" content="Trailer Park Internt — Ricky and Julians online dope buisness.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/tpi.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/tpi.svg">
 <style>
 :root{color-scheme:dark;--bg:#090d16;--panel:#131a29;--panel2:#1b2539;--line:#2a3650;--muted:#9aa8c4;--text:#eef2ff;--accent:#788bff;--good:#7bd6b0}
 *{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Arial,sans-serif}
@@ -55,7 +60,7 @@ header,.tabs,.toolbar,.toolsrow,main,.notice{margin-left:0}
 <button class="tool" title="Back" onclick="goBack()">‹</button><button class="tool" title="Forward" onclick="goForward()">›</button><button class="tool" title="Reload" onclick="reloadPage()">↻</button><button class="tool" title="Home" onclick="goHome()">⌂</button>
 <div class="addresswrap"><span>⌕</span><input id="address" class="address" placeholder="Search DuckDuckGo or enter a website address..." autocomplete="url" spellcheck="false"></div><button class="tool" id="bookmarkBtn" title="Bookmark this page" onclick="toggleBookmark()">☆</button><button class="go" onclick="navigate()">Go</button>
 </nav>
-<div class="toolsrow"><button onclick="showBookmarks()">★ Bookmarks</button><button onclick="showHistory()">◷ Recent history</button><button onclick="showGames()">🎮 Games</button><button onclick="showSettings()">⚙ Settings</button><span style="flex:1"></span><button onclick="newTab()">＋ New tab</button></div>
+<div class="toolsrow"><button id="installAppBtn" onclick="installApp()" style="display:none">⬇ Install app</button><button onclick="showBookmarks()">★ Bookmarks</button><button onclick="showHistory()">◷ Recent history</button><button onclick="showGames()">🎮 Games</button><button onclick="showSettings()">⚙ Settings</button><span style="flex:1"></span><button onclick="newTab()">＋ New tab</button></div>
 <main>
 <section class="welcome" id="welcome"><div class="hero">🌙</div><h1>A quieter corner of the dark web</h1><p>Your four go-to sites, ready to open in their own tabs. Some services may block being displayed inside this browser.</p>
 <div class="cards">
@@ -256,6 +261,32 @@ function setTheme(t){document.body.dataset.theme=t;localStorage.setItem('tpi-the
 function clearHistory(){if(confirm('Clear recent history?')){recent=[];save();showSettings()}}
 function clearBookmarks(){if(confirm('Clear bookmarks?')){bookmarks=[];save();showSettings()}}
 
+let deferredInstallPrompt=null;
+const installButton=$('installAppBtn');
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  installButton.style.display='inline-block';
+});
+window.addEventListener('appinstalled',()=>{
+  deferredInstallPrompt=null;
+  installButton.style.display='none';
+});
+async function installApp(){
+  if(!deferredInstallPrompt){
+    alert('To install Trailer Park Internt on a Chromebook, open Chrome’s menu and choose Save and share → Install page as app (or use the install icon in the address bar).');
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  installButton.style.display='none';
+}
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline support could not start:',error));
+  });
+}
 address.addEventListener('keydown',e=>{if(e.key==='Enter')navigate()});
 document.body.dataset.theme=localStorage.getItem('tpi-theme')||'dark';
 tabs=[makeTab()];renderTabs();showHome();
