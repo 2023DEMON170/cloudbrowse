@@ -55,7 +55,21 @@ function renderTabs(){ $('tabs').innerHTML='';tabs.forEach((t,i)=>{let el=docume
 function switchTab(i){active=i;renderTabs();if(tabs[i].url)showPage(tabs[i].url,false);else showHome()}
 function closeTab(i){if(tabs.length===1){tabs[0]=makeTab();active=0}else{tabs.splice(i,1);if(active>=tabs.length)active=tabs.length-1;else if(i<active)active--}renderTabs();let t=tabs[active];t.url?showPage(t.url,false):showHome()}
 function normalize(v){v=v.trim();if(!v)return '';if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v)){v=v.includes('.')&&!v.includes(' ')?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v)}try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
-function navigate(){let url=normalize(address.value);if(!url){alert('Enter a valid website address or search phrase.');return}load(url,true)}
+function navigate(){
+  const raw=address.value.trim();
+  if(!raw){return}
+  const looksLikeAddress=/^(https?:\\/\\/|[a-zA-Z0-9-]+\\.)/.test(raw)&&!raw.includes(' ');
+  if(!looksLikeAddress){
+    const url='https://duckduckgo.com/?q='+encodeURIComponent(raw);
+    recent=[url,...recent.filter(x=>x!==url)].slice(0,40);
+    save();
+    openExternal(url);
+    return;
+  }
+  const url=normalize(raw);
+  if(!url){alert('Enter a valid website address or search phrase.');return}
+  load(url,true);
+}
 function openSite(url){address.value=url;load(url,true)}
 
 function load(url,push){
