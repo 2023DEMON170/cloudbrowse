@@ -22,7 +22,7 @@ header{height:55px;display:flex;align-items:center;gap:11px;padding:0 17px;backg
 .go{height:36px;padding:0 17px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:750;cursor:pointer}
 main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}.welcome{margin:auto;width:min(680px,calc(100% - 34px));text-align:center;padding:28px 0}.welcome.home-bg{margin:0;width:100%;height:100%;max-width:none;padding:42px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;background-image:linear-gradient(rgba(5,8,15,.66),rgba(5,8,15,.78)),url('./rickys-car.webp');background-size:cover;background-position:center 48%;background-repeat:no-repeat}.welcome.home-bg h1{color:#fff;text-shadow:0 2px 12px #000}.welcome.home-bg p{color:#e0e5ef;text-shadow:0 1px 8px #000}.welcome.home-bg .cards{width:min(760px,100%)}.welcome.home-bg .card{background:rgba(12,17,27,.82);backdrop-filter:blur(5px);border-color:rgba(220,230,255,.25)}.hero{font-size:38px}.welcome h1{font-size:25px;margin:8px 0}.welcome p{margin:0 auto 22px;color:var(--muted);max-width:500px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.card{padding:15px 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);cursor:pointer}.card:hover{border-color:#7586ed;background:#19243b}.card b{display:block;margin-top:7px}.card small{color:var(--muted)}
-.framewrap{display:none;flex:1;min-height:0;flex-direction:column}.framehint{padding:7px 12px;background:#182238;border-bottom:1px solid var(--line);color:#c5cee3;font-size:11px}.framehint button{margin-left:8px;border:0;border-radius:7px;padding:5px 9px;background:var(--accent);color:#101426;font-weight:700;cursor:pointer}.framewrap iframe{flex:1;min-height:0;width:100%;border:0;background:white}.resultsPage{display:none;overflow:auto;flex:1;padding:24px max(18px,calc((100% - 820px)/2));}.resultsPage h1{font-size:24px}.resultItem{padding:15px 0;border-bottom:1px solid var(--line)}.resultItem a{color:#9eafff;font-size:16px;font-weight:700;text-decoration:none}.resultItem a:hover{text-decoration:underline}.resultItem p{color:var(--muted);margin:6px 0 0}.backendNote{color:var(--muted);font-size:12px;margin-top:15px}
+.framewrap{display:none;flex:1;min-height:0;flex-direction:column}.framehint{padding:7px 12px;background:#182238;border-bottom:1px solid var(--line);color:#c5cee3;font-size:11px}.framehint button{margin-left:8px;border:0;border-radius:7px;padding:5px 9px;background:var(--accent);color:#101426;font-weight:700;cursor:pointer}.framewrap #frames{position:relative;flex:1;min-height:0;width:100%;background:#fff}.framewrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:white;display:none}.resultsPage{display:none;overflow:auto;flex:1;padding:24px max(18px,calc((100% - 820px)/2));}.resultsPage h1{font-size:24px}.resultItem{padding:15px 0;border-bottom:1px solid var(--line)}.resultItem a{color:#9eafff;font-size:16px;font-weight:700;text-decoration:none}.resultItem a:hover{text-decoration:underline}.resultItem p{color:var(--muted);margin:6px 0 0}.backendNote{color:var(--muted);font-size:12px;margin-top:15px}
 .toolsrow{display:flex;align-items:center;gap:8px;padding:7px 13px;background:#0e1523;border-bottom:1px solid var(--line);min-height:38px}.toolsrow button{border:0;background:transparent;color:#b9c5df;cursor:pointer;font-size:12px}.toolsrow button:hover{color:white}.toolsrow .saved{color:var(--good)}
 .searchbox{display:flex;gap:8px;max-width:620px;margin:22px auto}.searchbox input{flex:1;min-width:0;padding:13px 15px;border-radius:12px;border:1px solid #34415f;background:#0b1220;color:white;font:inherit}.searchbox button,.primary{padding:11px 18px;border:0;border-radius:11px;background:var(--accent);color:#101426;font-weight:800;cursor:pointer}.page{width:min(850px,calc(100% - 34px));margin:25px auto}.page h1{text-align:left}.page p{color:var(--muted)}.cards{grid-template-columns:repeat(4,1fr)}.gameboard{display:grid;grid-template-columns:repeat(3,82px);gap:8px;justify-content:center;margin:22px}.cell{height:82px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:white;font-size:30px;cursor:pointer}.settingsrow{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.settingsrow button{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:white;cursor:pointer}body[data-theme="blue"]{--bg:#07121c;--panel:#102334;--panel2:#19334a;--line:#2b4a65;--accent:#65c4ee}body[data-theme="purple"]{--bg:#100b19;--panel:#1d1429;--panel2:#2a1d3b;--line:#49335f;--accent:#bb8cff}.notice{padding:8px 12px;background:#141d2e;border-top:1px solid var(--line);color:#aebbd5;font-size:11px;text-align:center}
 @media(max-width:560px){.tag{display:none}.toolbar{gap:3px;padding:7px}.tool{width:29px}.cards{grid-template-columns:1fr}.welcome{padding:18px 0}.hero{font-size:30px}.tab{min-width:105px}}
@@ -83,10 +83,10 @@ header,.tabs,.toolbar,.toolsrow,main,.notice{margin-left:0}
 <button class="card" onclick="openSite('https://www.google.com')">🔎<b>Google</b><small>May block embedding</small></button>
 </div></section>
 <section class="resultsPage" id="resultsPage"></section>
-<section class="framewrap" id="frameWrap"><div class="framehint"><span class="status" id="viewerStatus">Ready</span><span class="hinttext" id="viewerHint">Websites that allow embedding appear here. If a site blocks embedding, open its full page in Chrome.</span><button id="openExternal" type="button" onclick="openExternal()">Open full page in Chrome ↗</button></div><iframe id="page" title="Website view" referrerpolicy="no-referrer"></iframe></section>
+<section class="framewrap" id="frameWrap"><div class="framehint"><span class="status" id="viewerStatus">Ready</span><span class="hinttext" id="viewerHint">Websites that allow embedding appear here. If a site blocks embedding, open its full page in Chrome.</span><button id="openExternal" type="button" onclick="openExternal()">Open full page in Chrome ↗</button></div><div id="frames" aria-label="Open website tabs"></div></section>
 </main><div class="notice">Some websites block display inside another page, so they open in a separate tab. Trailer Park Internet does not bypass website or network restrictions.</div>
 <script>
-const $=id=>document.getElementById(id), address=$('address'), frame=$('page');
+const $=id=>document.getElementById(id), address=$('address');
 let tabs=[],active=0,currentUrl='';
 let searchBackend='https://trayler-prk-internt.onrender.com';
 localStorage.setItem('tpi-search-backend',searchBackend);
@@ -188,22 +188,23 @@ function setViewerStatus(state,label){
   status.textContent=label;
 }
 function showPage(url){
-  $('resultsPage').style.display='none';$('welcome').style.display='none';
-  $('frameWrap').style.display='flex';
-  const embedUrl=officialEmbedUrl(url);
-  currentUrl=url;
-  frame.src=embedUrl||url;
+  $('resultsPage').style.display='none';$('welcome').style.display='none';$('frameWrap').style.display='flex';
+  const t=tabs[active], embedUrl=officialEmbedUrl(url), target=embedUrl||url;currentUrl=url;
+  if(!t.frameEl){
+    t.frameEl=document.createElement('iframe');t.frameEl.title='Website view — '+t.title;
+    t.frameEl.referrerPolicy='strict-origin-when-cross-origin';t.frameEl.loading='eager';
+    t.frameEl.addEventListener('load',()=>{if(tabs[active]===t)setViewerStatus('ready','Frame responded')});
+    $('frames').append(t.frameEl);
+  }
+  tabs.forEach(tab=>{if(tab.frameEl)tab.frameEl.style.display=tab===t?'block':'none'});
+  if(t.frameEl.dataset.target!==target){
+    t.frameEl.dataset.target=target;setViewerStatus('loading','Loading');t.frameEl.src=target;
+    clearTimeout(window.tpiViewerTimer);
+    window.tpiViewerTimer=setTimeout(()=>{if(tabs[active]===t&&currentUrl===url)setViewerStatus('blocked','No clear response')},10000);
+  }else setViewerStatus('ready','Tab restored');
   address.value=url;
-  $('viewerHint').textContent=embedUrl
-    ? 'Showing an official embedded player. Sign-in and playback depend on the service.'
-    : 'If this site refuses to appear here, it may prohibit framing. Open its full page in Chrome instead.';
-  $('openExternal').style.display='inline-block';
-  setViewerStatus('loading','Loading');
-  clearTimeout(window.tpiViewerTimer);
-  window.tpiViewerTimer=setTimeout(()=>{
-    if(currentUrl===url) setViewerStatus('blocked','May be blocked');
-  },9000);
-  $('bookmarkBtn').textContent=bookmarks.includes(url)?'★':'☆';
+  $('viewerHint').textContent=embedUrl?'Official embedded player. Playback and sign-in depend on the service.':'If the page is blank or says “refused to connect”, this site does not permit embedding. Open the full page in Chrome.';
+  $('openExternal').style.display='inline-block';$('bookmarkBtn').textContent=bookmarks.includes(url)?'★':'☆';
   $('bookmarkBtn').classList.toggle('on',bookmarks.includes(url));
 }
 
@@ -229,7 +230,7 @@ function openSection(section){
     VMs:[],Linkgen:[],Shop:[]
   };
   const entries=data[section]||[];
-  $('resultsPage').style.display='none';$('frameWrap').style.display='none';frame.src='about:blank';
+  $('resultsPage').style.display='none';$('frameWrap').style.display='none';$('frames').querySelectorAll('iframe').forEach(el=>el.style.display='none');
   $('welcome').classList.remove('home-bg');$('welcome').style.display='block';
   const desc={VMs:'Virtual machine tools are not configured on this static site yet.',Linkgen:'A link utility can be added here for links you are authorised to share.',Shop:'The shop section is coming soon.'};
   $('welcome').innerHTML='<div class="page"><h1>'+section+'</h1><p>'+(desc[section]||'Open a service below in the browser window.')+'</p><div class="cards">'+entries.map(x=>'<button class="card" onclick="openSite(\''+x[1]+'\')">'+x[2]+'<b>'+x[0]+'</b><small>Open in Trailer Park Internt</small></button>').join('')+'</div><button class="primary" onclick="goHome()">Back home</button></div>';
@@ -238,7 +239,7 @@ function showHome(){
   document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section==='Home'));
   $('resultsPage').style.display='none';
   $('welcome').classList.add('home-bg');
-  frame.src='about:blank';
+  $('frames').querySelectorAll('iframe').forEach(el=>el.style.display='none');
   $('frameWrap').style.display='none';
   $('welcome').style.display='block';
   $('welcome').innerHTML =
@@ -263,11 +264,11 @@ function showHome(){
 function goHome(){tabs[active]=makeTab();renderTabs();showHome()}
 function goBack(){let t=tabs[active];if(t.pos>0){t.pos--;t.url=t.history[t.pos];showPage(t.url);renderTabs()}}
 function goForward(){let t=tabs[active];if(t.pos<t.history.length-1){t.pos++;t.url=t.history[t.pos];showPage(t.url);renderTabs()}}
-function reloadPage(){if(!tabs[active].url)return;setViewerStatus('loading','Reloading');try{frame.contentWindow.location.reload()}catch(_){showPage(tabs[active].url)}}
+function reloadPage(){const t=tabs[active];if(!t.url)return;setViewerStatus('loading','Reloading');if(t.frameEl)t.frameEl.src=t.frameEl.src;else showPage(t.url)}
 function toggleBookmark(){let url=tabs[active].url;if(!url)return;if(bookmarks.includes(url))bookmarks=bookmarks.filter(x=>x!==url);else bookmarks.unshift(url);save();showPage(url)}
 function showBookmarks(){showList('Saved bookmarks',bookmarks)}
 function showHistory(){showList('Recent history',recent)}
-function showList(title,items){$('resultsPage').style.display='none';$('welcome').classList.remove('home-bg');$('welcome').style.display='block';$('frameWrap').style.display='none';frame.src='about:blank';$('welcome').innerHTML='<div class="hero">✦</div><h1>'+title+'</h1><p>Choose an item to open it in this tab.</p><div id="items" style="display:grid;gap:8px;text-align:left"></div>';let box=$('items');if(!items.length){box.textContent='Nothing here yet.';return}items.forEach(url=>{let b=document.createElement('button');b.className='card';b.style.textAlign='left';b.textContent=url;b.onclick=()=>load(url,true);box.append(b)})}
+function showList(title,items){$('resultsPage').style.display='none';$('welcome').classList.remove('home-bg');$('welcome').style.display='block';$('frameWrap').style.display='none';$('frames').querySelectorAll('iframe').forEach(el=>el.style.display='none');$('welcome').innerHTML='<div class="hero">✦</div><h1>'+title+'</h1><p>Choose an item to open it in this tab.</p><div id="items" style="display:grid;gap:8px;text-align:left"></div>';let box=$('items');if(!items.length){box.textContent='Nothing here yet.';return}items.forEach(url=>{let b=document.createElement('button');b.className='card';b.style.textAlign='left';b.textContent=url;b.onclick=()=>load(url,true);box.append(b)})}
 
 function showGames(){
   $('resultsPage').style.display='none';$('welcome').classList.remove('home-bg');
