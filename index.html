@@ -134,5 +134,5 @@ function clearBookmarks(){if(confirm('Clear bookmarks?')){bookmarks=[];save();sh
 
 address.addEventListener('keydown',e=>{if(e.key==='Enter')navigate()});
 document.body.dataset.theme=localStorage.getItem('tpi-theme')||'dark';
-tabs=[makeTab()];renderTabs();
+tabs=[makeTab()];renderTabs();showHome();
 </script></body></html>
