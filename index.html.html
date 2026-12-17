@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudBrowse</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e16;--panel:#141a29;--panel2:#1b2336;--line:#29334d;--muted:#9aa7c4;--text:#eef2ff;--accent:#788bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Arial,sans-serif;height:100vh;display:flex;flex-direction:column}
+.top{height:58px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:#101522}
+.logo{height:32px;width:32px;border-radius:10px;background:linear-gradient(135deg,#8294ff,#5969d8);display:grid;place-items:center;font-size:17px}
+.brand{font-weight:750;font-size:16px;letter-spacing:.2px}.tag{color:var(--muted);font-size:12px;margin-left:4px}
+.tabs{height:43px;display:flex;align-items:end;gap:5px;padding:0 12px;background:#0e1320;border-bottom:1px solid var(--line)}
+.tab{height:34px;min-width:150px;max-width:230px;padding:0 13px;display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:#151c2c;color:#c8d1e8}
+.tab.active{background:var(--panel);color:white}.tab .dot{width:7px;height:7px;border-radius:50%;background:#8294ff}
+.toolbar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tool{width:34px;height:34px;border:1px solid transparent;border-radius:9px;background:transparent;color:#c4cee5;font-size:17px;cursor:pointer}
+.tool:hover{background:var(--panel2);border-color:var(--line)}
+.address-wrap{height:38px;display:flex;align-items:center;gap:9px;flex:1;min-width:80px;padding:0 12px;background:#0d1320;border:1px solid #303b59;border-radius:11px}
+.address-wrap span{color:#8391b2}.address{width:100%;border:0;outline:0;background:transparent;color:white;font:inherit;font-size:13px}
+.go{height:36px;padding:0 17px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+main{flex:1;min-height:0;display:flex;flex-direction:column;background:#0c111d}
+.welcome{margin:auto;width:min(600px,calc(100% - 36px));text-align:center;padding:35px 0}
+.hero{font-size:38px;margin-bottom:12px}.welcome h1{font-size:25px;margin:0 0 8px}.welcome p{margin:0 auto 25px;color:var(--muted);max-width:440px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.card{padding:16px 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);text-decoration:none;cursor:pointer}
+.card:hover{border-color:#6879df;background:#19223a}.card b{display:block;margin-top:7px}.card small{color:var(--muted)}
+.frame-wrap{display:none;flex:1;min-height:0;position:relative}.frame-wrap iframe{height:100%;width:100%;border:0;background:white}
+.notice{padding:9px 14px;background:#171f32;border-top:1px solid var(--line);color:#aeb9d3;font-size:11px;text-align:center}
+@media(max-width:560px){.tag{display:none}.tabs .tab{min-width:115px}.toolbar{gap:4px;padding:8px}.tool{width:30px}.cards{grid-template-columns:1fr}.welcome{padding:20px 0}.hero{font-size:30px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">✦</div><div><span class="brand">CloudBrowse</span><span class="tag">your web, in one place</span></div></header>
+<div class="tabs"><div class="tab active"><span class="dot"></span><span id="tabTitle">New tab</span></div></div>
+<nav class="toolbar" aria-label="Browser controls">
+<button class="tool" title="Back" onclick="back()">‹</button>
+<button class="tool" title="Forward" onclick="forward()">›</button>
+<button class="tool" title="Reload" onclick="reload()">↻</button>
+<div class="address-wrap"><span>⌕</span><input id="address" class="address" type="text" placeholder="Enter a website address or search..." autocomplete="url" spellcheck="false"></div>
+<button class="go" onclick="navigate()">Go</button>
+</nav>
+<main>
+<section class="welcome" id="welcome">
+<div class="hero">🌙</div><h1>A quieter corner of the web.</h1>
+<p>Enter a web address above, or choose a starting point. Pages only display here if their owners allow embedding.</p>
+<div class="cards">
+<button class="card" onclick="openSite('https://example.com')"><span>🌐</span><b>Example site</b><small>Embedding demo</small></button>
+<button class="card" onclick="openSite('https://www.wikipedia.org')"><span>📚</span><b>Wikipedia</b><small>May block embedding</small></button>
+<button class="card" onclick="openSite('https://www.google.com')"><span>🔎</span><b>Google</b><small>May block embedding</small></button>
+</div>
+</section>
+<section class="frame-wrap" id="frameWrap"><iframe id="page" title="Website view" referrerpolicy="no-referrer"></iframe></section>
+</main>
+<div class="notice">Some sites block being shown inside other websites. If a page refuses to load, that restriction cannot be fixed by this page.</div>
+<script>
+const address=document.getElementById('address'), frame=document.getElementById('page'), welcome=document.getElementById('welcome'), wrap=document.getElementById('frameWrap'), tabTitle=document.getElementById('tabTitle');
+let historyList=[], position=-1;
+function normalize(value){
+ value=value.trim(); if(!value)return '';
+ if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)){
+   if(value.includes('.')&&!value.includes(' ')) value='https://'+value;
+   else value='https://www.google.com/search?q='+encodeURIComponent(value);
+ }
+ try{const u=new URL(value);if(!['http:','https:'].includes(u.protocol))return '';return u.href}catch(e){return ''}
+}
+function navigate(){const url=normalize(address.value);if(!url){alert('Please enter a valid http or https address.');return}load(url,true)}
+function openSite(url){address.value=url;load(url,true)}
+function load(url,push){
+ frame.src=url;welcome.style.display='none';wrap.style.display='flex';
+ address.value=url;tabTitle.textContent=new URL(url).hostname;
+ if(push){historyList=historyList.slice(0,position+1);historyList.push(url);position=historyList.length-1}
+}
+function back(){if(position>0){position--;load(historyList[position],false)}}
+function forward(){if(position<historyList.length-1){position++;load(historyList[position],false)}}
+function reload(){if(frame.src)frame.contentWindow.location.reload()}
+address.addEventListener('keydown',e=>{if(e.key==='Enter')navigate()});
+</script>
+</body></html>
