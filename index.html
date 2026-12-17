@@ -21,8 +21,34 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)
 .toolsrow{display:flex;align-items:center;gap:8px;padding:7px 13px;background:#0e1523;border-bottom:1px solid var(--line);min-height:38px}.toolsrow button{border:0;background:transparent;color:#b9c5df;cursor:pointer;font-size:12px}.toolsrow button:hover{color:white}.toolsrow .saved{color:var(--good)}
 .searchbox{display:flex;gap:8px;max-width:620px;margin:22px auto}.searchbox input{flex:1;min-width:0;padding:13px 15px;border-radius:12px;border:1px solid #34415f;background:#0b1220;color:white;font:inherit}.searchbox button,.primary{padding:11px 18px;border:0;border-radius:11px;background:var(--accent);color:#101426;font-weight:800;cursor:pointer}.page{width:min(850px,calc(100% - 34px));margin:25px auto}.page h1{text-align:left}.page p{color:var(--muted)}.cards{grid-template-columns:repeat(4,1fr)}.gameboard{display:grid;grid-template-columns:repeat(3,82px);gap:8px;justify-content:center;margin:22px}.cell{height:82px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:white;font-size:30px;cursor:pointer}.settingsrow{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.settingsrow button{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:white;cursor:pointer}body[data-theme="blue"]{--bg:#07121c;--panel:#102334;--panel2:#19334a;--line:#2b4a65;--accent:#65c4ee}body[data-theme="purple"]{--bg:#100b19;--panel:#1d1429;--panel2:#2a1d3b;--line:#49335f;--accent:#bb8cff}.notice{padding:8px 12px;background:#141d2e;border-top:1px solid var(--line);color:#aebbd5;font-size:11px;text-align:center}
 @media(max-width:560px){.tag{display:none}.toolbar{gap:3px;padding:7px}.tool{width:29px}.cards{grid-template-columns:1fr}.welcome{padding:18px 0}.hero{font-size:30px}.tab{min-width:105px}}
+
+/* Achroma-inspired navigation */
+body{padding-left:190px}
+.sidebar{position:fixed;z-index:20;left:0;top:0;bottom:0;width:190px;padding:15px 11px;background:#0d1320;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+.sidebrand{font-weight:850;font-size:15px;padding:9px 8px 15px;line-height:1.25}
+.sidebrand small{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:4px}
+.sidebtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:10px 11px;border:1px solid transparent;border-radius:10px;background:transparent;color:#cbd4e9;cursor:pointer;font:inherit}
+.sidebtn:hover,.sidebtn.active{background:var(--panel2);border-color:var(--line);color:#fff}
+.sidebtn .ico{width:20px;text-align:center;font-size:16px}
+.side-spacer{flex:1;min-height:12px}
+header,.tabs,.toolbar,.toolsrow,main,.notice{margin-left:0}
+@media(max-width:700px){body{padding-left:62px}.sidebar{width:62px;padding:10px 6px}.sidebrand{font-size:0;padding:8px 0 13px;text-align:center}.sidebrand:before{content:'✦';font-size:22px}.sidebrand small{display:none}.sidebtn{justify-content:center;padding:11px 4px}.sidebtn .side-label{display:none}.sidebtn .ico{width:auto;font-size:18px}}
 </style></head>
 <body>
+<aside class="sidebar" aria-label="Main navigation">
+  <div class="sidebrand">Trailer Park Internt<small>Ricky and Julians online dope buisness</small></div>
+  <button class="sidebtn active" data-section="Home" onclick="openSection('Home')"><span class="ico">⌂</span><span class="side-label">Home</span></button>
+  <button class="sidebtn" data-section="Games" onclick="openSection('Games')"><span class="ico">🎮</span><span class="side-label">Games</span></button>
+  <button class="sidebtn" data-section="Music" onclick="openSection('Music')"><span class="ico">♫</span><span class="side-label">Music</span></button>
+  <button class="sidebtn" data-section="Movies" onclick="openSection('Movies')"><span class="ico">🎬</span><span class="side-label">Movies</span></button>
+  <button class="sidebtn" data-section="AI" onclick="openSection('AI')"><span class="ico">✧</span><span class="side-label">AI</span></button>
+  <button class="sidebtn" data-section="Chat" onclick="openSection('Chat')"><span class="ico">💬</span><span class="side-label">Chat</span></button>
+  <button class="sidebtn" data-section="VMs" onclick="openSection('VMs')"><span class="ico">▣</span><span class="side-label">VMs</span></button>
+  <button class="sidebtn" data-section="Linkgen" onclick="openSection('Linkgen')"><span class="ico">🔗</span><span class="side-label">Linkgen</span></button>
+  <button class="sidebtn" data-section="Shop" onclick="openSection('Shop')"><span class="ico">🛍</span><span class="side-label">Shop</span></button>
+  <div class="side-spacer"></div>
+  <button class="sidebtn" onclick="showSettings()"><span class="ico">⚙</span><span class="side-label">Settings</span></button>
+</aside>
 <header><div class="logo">✦</div><div><span class="brand">Trailer Park Internt</span> <span class="tag">Ricky and Julians online dope buisness</span></div></header>
 <div class="tabs" id="tabs"></div>
 <nav class="toolbar" aria-label="Browser controls">
@@ -90,7 +116,7 @@ async function search(query){
     if(!data.results.length){list.textContent='No results found. Try a different search.';}
     data.results.forEach(item=>{
       const article=document.createElement('article');article.className='resultItem';
-      const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.title;
+      const link=document.createElement('a');link.href=item.url;link.textContent=item.title;link.onclick=(event)=>{event.preventDefault();load(item.url,true)};
       const url=document.createElement('div');url.style.cssText='color:#83c8a9;font-size:11px;margin-top:4px';url.textContent=item.url;
       const snippet=document.createElement('p');snippet.textContent=item.snippet||'';
       article.append(link,url,snippet);list.append(article);
@@ -132,7 +158,25 @@ function openExternal(url){
   if(!opened) alert('Pop-up blocked. Allow pop-ups for CloudBrowse and try again.');
 }
 
+function openSection(section){
+  document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===section));
+  if(section==='Home'){goHome();return}
+  if(section==='Games'){showGames();return}
+  const data={
+    Music:[['YouTube Music','https://music.youtube.com','♫'],['Spotify','https://open.spotify.com','🎧']],
+    Movies:[['Netflix','https://www.netflix.com','🎬'],['YouTube','https://www.youtube.com','▶']],
+    AI:[['ChatGPT','https://chatgpt.com','🤖'],['Google Gemini','https://gemini.google.com','✨']],
+    Chat:[['Discord','https://discord.com/app','💬']],
+    VMs:[],Linkgen:[],Shop:[]
+  };
+  const entries=data[section]||[];
+  $('resultsPage').style.display='none';$('frameWrap').style.display='none';frame.src='about:blank';
+  $('welcome').classList.remove('home-bg');$('welcome').style.display='block';
+  const desc={VMs:'Virtual machine tools are not configured on this static site yet.',Linkgen:'A link utility can be added here for links you are authorised to share.',Shop:'The shop section is coming soon.'};
+  $('welcome').innerHTML='<div class="page"><h1>'+section+'</h1><p>'+(desc[section]||'Open a service below in the browser window.')+'</p><div class="cards">'+entries.map(x=>'<button class="card" onclick="openSite(\''+x[1]+'\')">'+x[2]+'<b>'+x[0]+'</b><small>Open in Trailer Park Internt</small></button>').join('')+'</div><button class="primary" onclick="goHome()">Back home</button></div>';
+}
 function showHome(){
+  document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section==='Home'));
   $('resultsPage').style.display='none';
   $('welcome').classList.add('home-bg');
   frame.src='about:blank';
