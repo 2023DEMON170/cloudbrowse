@@ -228,11 +228,11 @@ function openExternal(url){
 }
 
 
-function cleanBaseUrl(value){try{const u=new URL(value.trim());if(u.protocol!=='https:'||u.username||u.password)return '';return u.origin+u.pathname.replace(/\\/$/,'')}catch{return ''}}
-function parseUrlList(value){return [...new Set(value.split(/[\\n,]+/).map(cleanBaseUrl).filter(Boolean))]}
+function cleanBaseUrl(value){try{const u=new URL(value.trim());if(u.protocol!=='https:'||u.username||u.password)return '';return u.origin+u.pathname.replace(/\/$/,'')}catch{return ''}}
+function parseUrlList(value){return [...new Set(value.split(/[\n,]+/).map(cleanBaseUrl).filter(Boolean))]}
 async function probeUrl(base,path='/'){
   const started=performance.now();const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),7000);
-  try{const response=await fetch(base.replace(/\\/$/,'')+path+(path.includes('?')?'&':'?')+'tpi_check='+Date.now(),{method:'GET',mode:'no-cors',cache:'no-store',signal:controller.signal});return {url:base,ok:true,ms:Math.round(performance.now()-started),detail:response.type==='opaque'?'Host responded (opaque check)':'HTTP '+response.status};}
+  try{const response=await fetch(base.replace(/\/$/,'')+path+(path.includes('?')?'&':'?')+'tpi_check='+Date.now(),{method:'GET',mode:'no-cors',cache:'no-store',signal:controller.signal});return {url:base,ok:true,ms:Math.round(performance.now()-started),detail:response.type==='opaque'?'Host responded (opaque check)':'HTTP '+response.status};}
   catch(error){return {url:base,ok:false,ms:Math.round(performance.now()-started),detail:error.name==='AbortError'?'Timed out':'Unreachable'};}
   finally{clearTimeout(timer)}
 }
