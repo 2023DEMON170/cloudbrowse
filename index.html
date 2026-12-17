@@ -38,6 +38,16 @@ body{padding-left:190px}
 .side-spacer{flex:1;min-height:12px}
 header,.tabs,.toolbar,.toolsrow,main,.notice{margin-left:0}
 @media(max-width:700px){body{padding-left:62px}.sidebar{width:62px;padding:10px 6px}.sidebrand{font-size:0;padding:8px 0 13px;text-align:center}.sidebrand:before{content:'✦';font-size:22px}.sidebrand small{display:none}.sidebtn{justify-content:center;padding:11px 4px}.sidebtn .side-label{display:none}.sidebtn .ico{width:auto;font-size:18px}}
+
+/* Browser-viewer status and navigation polish */
+.framehint{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:38px}
+.framehint .hinttext{flex:1;min-width:220px}
+.framehint button{margin-left:0;background:#788bff;color:#101426}
+.framehint .status{display:inline-flex;align-items:center;gap:6px;color:#9aa8c4;font-size:11px}
+.framehint .status:before{content:'';width:7px;height:7px;border-radius:50%;background:#7bd6b0;display:inline-block}
+.framehint .status.loading:before{background:#f0c36a}
+.framehint .status.blocked:before{background:#e58b8b}
+.toolbar .tool:disabled{opacity:.35;cursor:default}
 </style></head>
 <body>
 <aside class="sidebar" aria-label="Main navigation">
@@ -73,11 +83,11 @@ header,.tabs,.toolbar,.toolsrow,main,.notice{margin-left:0}
 <button class="card" onclick="openSite('https://www.google.com')">🔎<b>Google</b><small>May block embedding</small></button>
 </div></section>
 <section class="resultsPage" id="resultsPage"></section>
-<section class="framewrap" id="frameWrap"><div class="framehint">If this page is blank or refuses to load, the website may block being shown inside another site. <button id="openExternal" type="button">Open this page in a new browser tab ↗</button></div><iframe id="page" title="Website view" referrerpolicy="no-referrer"></iframe></section>
+<section class="framewrap" id="frameWrap"><div class="framehint"><span class="status" id="viewerStatus">Ready</span><span class="hinttext" id="viewerHint">Websites that allow embedding appear here. If a site blocks embedding, open its full page in Chrome.</span><button id="openExternal" type="button" onclick="openExternal()">Open full page in Chrome ↗</button></div><iframe id="page" title="Website view" referrerpolicy="no-referrer"></iframe></section>
 </main><div class="notice">Some websites block display inside another page, so they open in a separate tab. Trailer Park Internet does not bypass website or network restrictions.</div>
 <script>
 const $=id=>document.getElementById(id), address=$('address'), frame=$('page');
-let tabs=[],active=0;
+let tabs=[],active=0,currentUrl='';
 let searchBackend='https://trayler-prk-internt.onrender.com';
 localStorage.setItem('tpi-search-backend',searchBackend);
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
@@ -172,26 +182,40 @@ function load(url,push){
   renderTabs();
 }
 
+function setViewerStatus(state,label){
+  const status=$('viewerStatus');
+  status.className='status'+(state==='loading'?' loading':state==='blocked'?' blocked':'');
+  status.textContent=label;
+}
 function showPage(url){
   $('resultsPage').style.display='none';$('welcome').style.display='none';
   $('frameWrap').style.display='flex';
   const embedUrl=officialEmbedUrl(url);
+  currentUrl=url;
   frame.src=embedUrl||url;
   address.value=url;
-  const hint=document.querySelector('.framehint');
-  hint.firstChild.textContent=embedUrl
-    ? 'Showing an official embedded player. Some content may require signing in with the service. '
-    : 'This site may block in-app display. Its full website is not supported in the embedded viewer. ';
-  $('openExternal').style.display='none';
+  $('viewerHint').textContent=embedUrl
+    ? 'Showing an official embedded player. Sign-in and playback depend on the service.'
+    : 'If this site refuses to appear here, it may prohibit framing. Open its full page in Chrome instead.';
+  $('openExternal').style.display='inline-block';
+  setViewerStatus('loading','Loading');
+  clearTimeout(window.tpiViewerTimer);
+  window.tpiViewerTimer=setTimeout(()=>{
+    if(currentUrl===url) setViewerStatus('blocked','May be blocked');
+  },9000);
   $('bookmarkBtn').textContent=bookmarks.includes(url)?'★':'☆';
   $('bookmarkBtn').classList.toggle('on',bookmarks.includes(url));
 }
 
 
 function openExternal(url){
-  const opened=window.open(url,'_blank','noopener,noreferrer');
-  if(!opened) alert('Pop-up blocked. Allow pop-ups for CloudBrowse and try again.');
+  const target=url||currentUrl||tabs[active]?.url;
+  if(!target)return;
+  window.open(target,'_blank','noopener,noreferrer');
 }
+frame.addEventListener('load',()=>{
+  if(currentUrl) setViewerStatus('ready','Viewer loaded');
+});
 
 function openSection(section){
   document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===section));
@@ -237,9 +261,9 @@ function showHome(){
   $('bookmarkBtn').classList.remove('on');
 }
 function goHome(){tabs[active]=makeTab();renderTabs();showHome()}
-function goBack(){let t=tabs[active];if(t.pos>0){t.pos--;t.url=t.history[t.pos];showPage(t.url,true);renderTabs()}}
-function goForward(){let t=tabs[active];if(t.pos<t.history.length-1){t.pos++;t.url=t.history[t.pos];showPage(t.url,true);renderTabs()}}
-function reloadPage(){if(tabs[active].url)showPage(tabs[active].url,true)}
+function goBack(){let t=tabs[active];if(t.pos>0){t.pos--;t.url=t.history[t.pos];showPage(t.url);renderTabs()}}
+function goForward(){let t=tabs[active];if(t.pos<t.history.length-1){t.pos++;t.url=t.history[t.pos];showPage(t.url);renderTabs()}}
+function reloadPage(){if(!tabs[active].url)return;setViewerStatus('loading','Reloading');try{frame.contentWindow.location.reload()}catch(_){showPage(tabs[active].url)}}
 function toggleBookmark(){let url=tabs[active].url;if(!url)return;if(bookmarks.includes(url))bookmarks=bookmarks.filter(x=>x!==url);else bookmarks.unshift(url);save();showPage(url)}
 function showBookmarks(){showList('Saved bookmarks',bookmarks)}
 function showHistory(){showList('Recent history',recent)}
@@ -288,6 +312,14 @@ if('serviceWorker' in navigator){
   });
 }
 address.addEventListener('keydown',e=>{if(e.key==='Enter')navigate()});
+document.addEventListener('keydown',event=>{
+  const key=event.key.toLowerCase();
+  if((event.ctrlKey||event.metaKey)&&key==='l'){event.preventDefault();address.focus();address.select();}
+  if((event.ctrlKey||event.metaKey)&&key==='t'){event.preventDefault();newTab();}
+  if((event.ctrlKey||event.metaKey)&&key==='w'){event.preventDefault();if(tabs.length>1)closeTab(active);}
+  if(event.altKey&&key==='arrowleft'){event.preventDefault();goBack();}
+  if(event.altKey&&key==='arrowright'){event.preventDefault();goForward();}
+});
 document.body.dataset.theme=localStorage.getItem('tpi-theme')||'dark';
 tabs=[makeTab()];renderTabs();showHome();
 </script></body></html>
