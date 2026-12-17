@@ -36,3 +36,8 @@ Only add domains you own or are authorised to operate. Hosting the app on multip
 ## Reverse proxy experiments
 
 The current Render service is a search API, not a general-purpose proxy. A reverse proxy should only be added for sites you own or have explicit permission to integrate. To build and test a working integration, configure the exact authorised upstream host(s), authentication method (if any), and content types that the integration needs; do not expose an unrestricted URL-fetch endpoint.
+
+
+## Backup hosting
+
+Cloudflare Pages setup instructions are in [CLOUDFLARE_PAGES.md](./CLOUDFLARE_PAGES.md). The project is a static site: use production branch `main`, build command `exit 0`, and build output directory `.`. After Cloudflare gives you the real `.pages.dev` hostname, add it in **Network → Your app domains** and add that exact origin to the Render service's `ALLOWED_ORIGINS` setting.
