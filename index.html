@@ -113,7 +113,7 @@ function load(url,push){
 }
 
 function showPage(url){
-  $('welcome').style.display='none';
+  $('resultsPage').style.display='none';$('welcome').style.display='none';
   $('frameWrap').style.display='flex';
   frame.src=url;
   address.value=url;
@@ -129,7 +129,7 @@ function openExternal(url){
 }
 
 function showHome(){
-  $('welcome').classList.add('home-bg');
+  $('resultsPage').style.display='none';$('welcome').classList.add('home-bg');
   frame.src='about:blank';
   $('frameWrap').style.display='none';
   $('welcome').style.display='block';
@@ -155,7 +155,7 @@ function showHistory(){showList('Recent history',recent)}
 function showList(title,items){$('resultsPage').style.display='none';$('welcome').classList.remove('home-bg');$('welcome').style.display='block';$('frameWrap').style.display='none';frame.src='about:blank';$('welcome').innerHTML='<div class="hero">✦</div><h1>'+title+'</h1><p>Choose an item to open it in this tab.</p><div id="items" style="display:grid;gap:8px;text-align:left"></div>';let box=$('items');if(!items.length){box.textContent='Nothing here yet.';return}items.forEach(url=>{let b=document.createElement('button');b.className='card';b.style.textAlign='left';b.textContent=url;b.onclick=()=>load(url,true);box.append(b)})}
 
 function showGames(){
-  $('welcome').classList.remove('home-bg');
+  $('resultsPage').style.display='none';$('welcome').classList.remove('home-bg');
   $('welcome').innerHTML='<div class="page"><h1>🎮 The Game Shack</h1><p>Little games built right into Trailer Park Internet.</p><div class="cards"><button class="card" onclick="showTicTacToe()">❎<b>Tic-Tac-Toe</b><small>Play with a friend</small></button><button class="card" onclick="showClicker()">👆<b>Click Sprint</b><small>10-second challenge</small></button></div></div>';
   $('welcome').style.display='block';$('frameWrap').style.display='none';
 }
@@ -164,7 +164,8 @@ function tttWinner(b){for(const [a,c,d] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4
 function showTicTacToe(){ttt={b:Array(9).fill(''),turn:'X',over:false};drawTTT()}
 function drawTTT(){const w=tttWinner(ttt.b);$('welcome').innerHTML='<div class="page"><h1>❎ Tic-Tac-Toe</h1><p>'+(w?'Winner: '+w:ttt.over?'It is a draw!':ttt.turn+"'s turn")+'</p><div class="gameboard">'+ttt.b.map((v,i)=>'<button class="cell" data-i="'+i+'">'+v+'</button>').join('')+'</div><button class="primary" id="tttReset">Play again</button> <button class="primary" id="tttBack">All games</button></div>';document.querySelectorAll('.cell').forEach(x=>x.onclick=()=>{let i=+x.dataset.i;if(ttt.b[i]||ttt.over)return;ttt.b[i]=ttt.turn;let win=tttWinner(ttt.b);if(win||ttt.b.every(Boolean))ttt.over=true;else ttt.turn=ttt.turn==='X'?'O':'X';drawTTT()});$('tttReset').onclick=showTicTacToe;$('tttBack').onclick=showGames}
 function showClicker(){let n=0,s=10,interval; $('welcome').innerHTML='<div class="page" style="text-align:center"><h1>👆 Click Sprint</h1><p>Click as many times as you can in 10 seconds.</p><h2 id="clickScore">0</h2><p id="clickTime">Press Start when ready.</p><button class="primary" id="clickStart">Start</button> <button class="primary" id="clickTarget" disabled>CLICK!</button><p><button class="primary" id="clickBack">All games</button></p></div>';let start=$('clickStart'),target=$('clickTarget');start.onclick=()=>{n=0;s=10;$('clickScore').textContent=n;target.disabled=false;start.disabled=true;interval=setInterval(()=>{s--;$('clickTime').textContent=s+' seconds left';if(s<=0){clearInterval(interval);target.disabled=true;start.disabled=false;$('clickTime').textContent='Time! You got '+n+' clicks.'}},1000)};target.onclick=()=>{$('clickScore').textContent=++n};$('clickBack').onclick=showGames}
-function showSettings(){$('welcome').classList.remove('home-bg');$('welcome').innerHTML='<div class="page"><h1>⚙ Settings</h1><p>Choose a look for your browser. Your choice is saved on this device.</p><div class="settingsrow"><button onclick="setTheme(\'dark\')">Midnight</button><button onclick="setTheme(\'blue\')">Blue</button><button onclick="setTheme(\'purple\')">Purple</button></div><div class="settingsrow"><button onclick="clearHistory()">Clear history</button><button onclick="clearBookmarks()">Clear bookmarks</button><button onclick="showHome()">Back home</button></div></div>';$('welcome').style.display='block';$('frameWrap').style.display='none'}
+function showSettings(){$('resultsPage').style.display='none';$('welcome').classList.remove('home-bg');$('welcome').innerHTML='<div class="page"><h1>⚙ Settings</h1><p>Choose a look for your browser. Your choice is saved on this device.</p><div class="settingsrow"><button onclick="setTheme(\'dark\')">Midnight</button><button onclick="setTheme(\'blue\')">Blue</button><button onclick="setTheme(\'purple\')">Purple</button></div><h2>Search service</h2><p>Paste your Render service address after deploying it.</p><div class="searchbox" style="margin:12px 0"><input id="backendInput" placeholder="https://your-service.onrender.com" value="'+escapeHtml(searchBackend)+'"><button onclick="saveBackend()">Save</button></div><p class="backendNote">Search results appear here. Website links open directly; sites that block embedding may still require a separate tab.</p><div class="settingsrow"><button onclick="clearHistory()">Clear history</button><button onclick="clearBookmarks()">Clear bookmarks</button><button onclick="showHome()">Back home</button></div></div>';$('welcome').style.display='block';$('frameWrap').style.display='none'}
+function saveBackend(){const value=$('backendInput').value.trim().replace(/\/$/,'');if(value&&!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(value)){alert('Enter the HTTPS URL shown by Render.');return;}searchBackend=value;localStorage.setItem('tpi-search-backend',value);alert(value?'Search service saved.':'Search service cleared.');showSettings()}
 function setTheme(t){document.body.dataset.theme=t;localStorage.setItem('tpi-theme',t);showSettings()}
 function clearHistory(){if(confirm('Clear recent history?')){recent=[];save();showSettings()}}
 function clearBookmarks(){if(confirm('Clear bookmarks?')){bookmarks=[];save();showSettings()}}
