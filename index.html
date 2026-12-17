@@ -1,78 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CloudBrowse</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0e16;--panel:#141a29;--panel2:#1b2336;--line:#29334d;--muted:#9aa7c4;--text:#eef2ff;--accent:#788bff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Arial,sans-serif;height:100vh;display:flex;flex-direction:column}
-.top{height:58px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line);background:#101522}
-.logo{height:32px;width:32px;border-radius:10px;background:linear-gradient(135deg,#8294ff,#5969d8);display:grid;place-items:center;font-size:17px}
-.brand{font-weight:750;font-size:16px;letter-spacing:.2px}.tag{color:var(--muted);font-size:12px;margin-left:4px}
-.tabs{height:43px;display:flex;align-items:end;gap:5px;padding:0 12px;background:#0e1320;border-bottom:1px solid var(--line)}
-.tab{height:34px;min-width:150px;max-width:230px;padding:0 13px;display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:#151c2c;color:#c8d1e8}
-.tab.active{background:var(--panel);color:white}.tab .dot{width:7px;height:7px;border-radius:50%;background:#8294ff}
-.toolbar{display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
-.tool{width:34px;height:34px;border:1px solid transparent;border-radius:9px;background:transparent;color:#c4cee5;font-size:17px;cursor:pointer}
-.tool:hover{background:var(--panel2);border-color:var(--line)}
-.address-wrap{height:38px;display:flex;align-items:center;gap:9px;flex:1;min-width:80px;padding:0 12px;background:#0d1320;border:1px solid #303b59;border-radius:11px}
-.address-wrap span{color:#8391b2}.address{width:100%;border:0;outline:0;background:transparent;color:white;font:inherit;font-size:13px}
-.go{height:36px;padding:0 17px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:700;cursor:pointer}
-main{flex:1;min-height:0;display:flex;flex-direction:column;background:#0c111d}
-.welcome{margin:auto;width:min(600px,calc(100% - 36px));text-align:center;padding:35px 0}
-.hero{font-size:38px;margin-bottom:12px}.welcome h1{font-size:25px;margin:0 0 8px}.welcome p{margin:0 auto 25px;color:var(--muted);max-width:440px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.card{padding:16px 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);text-decoration:none;cursor:pointer}
-.card:hover{border-color:#6879df;background:#19223a}.card b{display:block;margin-top:7px}.card small{color:var(--muted)}
-.frame-wrap{display:none;flex:1;min-height:0;position:relative}.frame-wrap iframe{height:100%;width:100%;border:0;background:white}
-.notice{padding:9px 14px;background:#171f32;border-top:1px solid var(--line);color:#aeb9d3;font-size:11px;text-align:center}
-@media(max-width:560px){.tag{display:none}.tabs .tab{min-width:115px}.toolbar{gap:4px;padding:8px}.tool{width:30px}.cards{grid-template-columns:1fr}.welcome{padding:20px 0}.hero{font-size:30px}}
-</style>
-</head>
+:root{color-scheme:dark;--bg:#090d16;--panel:#131a29;--panel2:#1b2539;--line:#2a3650;--muted:#9aa8c4;--text:#eef2ff;--accent:#788bff;--good:#7bd6b0}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Arial,sans-serif}
+header{height:55px;display:flex;align-items:center;gap:11px;padding:0 17px;background:#101624;border-bottom:1px solid var(--line)}
+.logo{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#91a0ff,#5969d8);font-size:18px}.brand{font-weight:800;font-size:16px}.tag{color:var(--muted);font-size:12px}
+.tabs{height:43px;display:flex;align-items:end;gap:5px;padding:0 10px;background:#0e1320;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{height:34px;min-width:125px;max-width:220px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:#151d2d;color:#cbd4e9;cursor:pointer}
+.tab.active{background:var(--panel);color:white}.tabname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tabclose{border:0;background:none;color:#93a0bc;cursor:pointer;font-size:16px}.newtab{height:30px;width:30px;margin-bottom:3px;border:1px solid var(--line);border-radius:8px;background:transparent;color:white;cursor:pointer}
+.toolbar{display:flex;align-items:center;gap:7px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tool{width:34px;height:34px;border:1px solid transparent;border-radius:9px;background:transparent;color:#d0d8ec;font-size:18px;cursor:pointer}.tool:hover,.tool.on{background:var(--panel2);border-color:var(--line)}
+.addresswrap{height:38px;display:flex;align-items:center;gap:9px;flex:1;min-width:80px;padding:0 12px;background:#0b1220;border:1px solid #34415f;border-radius:11px}.addresswrap span{color:#91a0c2}.address{width:100%;border:0;outline:0;background:transparent;color:white;font:inherit;font-size:13px}
+.go{height:36px;padding:0 17px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:750;cursor:pointer}
+main{flex:1;min-height:0;display:flex;flex-direction:column;background:#0b111d}.welcome{margin:auto;width:min(680px,calc(100% - 34px));text-align:center;padding:28px 0}.hero{font-size:38px}.welcome h1{font-size:25px;margin:8px 0}.welcome p{margin:0 auto 22px;color:var(--muted);max-width:500px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.card{padding:15px 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);cursor:pointer}.card:hover{border-color:#7586ed;background:#19243b}.card b{display:block;margin-top:7px}.card small{color:var(--muted)}
+.framewrap{display:none;flex:1;min-height:0}.framewrap iframe{height:100%;width:100%;border:0;background:white}
+.toolsrow{display:flex;align-items:center;gap:8px;padding:7px 13px;background:#0e1523;border-bottom:1px solid var(--line);min-height:38px}.toolsrow button{border:0;background:transparent;color:#b9c5df;cursor:pointer;font-size:12px}.toolsrow button:hover{color:white}.toolsrow .saved{color:var(--good)}
+.notice{padding:8px 12px;background:#141d2e;border-top:1px solid var(--line);color:#aebbd5;font-size:11px;text-align:center}
+@media(max-width:560px){.tag{display:none}.toolbar{gap:3px;padding:7px}.tool{width:29px}.cards{grid-template-columns:1fr}.welcome{padding:18px 0}.hero{font-size:30px}.tab{min-width:105px}}
+</style></head>
 <body>
-<header class="top"><div class="logo">✦</div><div><span class="brand">CloudBrowse</span><span class="tag">your web, in one place</span></div></header>
-<div class="tabs"><div class="tab active"><span class="dot"></span><span id="tabTitle">New tab</span></div></div>
+<header><div class="logo">✦</div><div><span class="brand">CloudBrowse</span> <span class="tag">your web, in one place</span></div></header>
+<div class="tabs" id="tabs"></div>
 <nav class="toolbar" aria-label="Browser controls">
-<button class="tool" title="Back" onclick="back()">‹</button>
-<button class="tool" title="Forward" onclick="forward()">›</button>
-<button class="tool" title="Reload" onclick="reload()">↻</button>
-<div class="address-wrap"><span>⌕</span><input id="address" class="address" type="text" placeholder="Enter a website address or search..." autocomplete="url" spellcheck="false"></div>
-<button class="go" onclick="navigate()">Go</button>
+<button class="tool" title="Back" onclick="goBack()">‹</button><button class="tool" title="Forward" onclick="goForward()">›</button><button class="tool" title="Reload" onclick="reloadPage()">↻</button><button class="tool" title="Home" onclick="goHome()">⌂</button>
+<div class="addresswrap"><span>⌕</span><input id="address" class="address" placeholder="Enter a website address or search..." autocomplete="url" spellcheck="false"></div><button class="tool" id="bookmarkBtn" title="Bookmark this page" onclick="toggleBookmark()">☆</button><button class="go" onclick="navigate()">Go</button>
 </nav>
+<div class="toolsrow"><button onclick="showBookmarks()">★ Bookmarks</button><button onclick="showHistory()">◷ Recent history</button><span style="flex:1"></span><button onclick="newTab()">＋ New tab</button></div>
 <main>
-<section class="welcome" id="welcome">
-<div class="hero">🌙</div><h1>A quieter corner of the web.</h1>
-<p>Enter a web address above, or choose a starting point. Pages only display here if their owners allow embedding.</p>
+<section class="welcome" id="welcome"><div class="hero">🌙</div><h1>A quieter corner of the web.</h1><p>Open a site or search from the address bar. Your tabs, bookmarks and recent history stay on this device.</p>
 <div class="cards">
-<button class="card" onclick="openSite('https://example.com')"><span>🌐</span><b>Example site</b><small>Embedding demo</small></button>
-<button class="card" onclick="openSite('https://www.wikipedia.org')"><span>📚</span><b>Wikipedia</b><small>May block embedding</small></button>
-<button class="card" onclick="openSite('https://www.google.com')"><span>🔎</span><b>Google</b><small>May block embedding</small></button>
-</div>
-</section>
-<section class="frame-wrap" id="frameWrap"><iframe id="page" title="Website view" referrerpolicy="no-referrer"></iframe></section>
-</main>
-<div class="notice">Some sites block being shown inside other websites. If a page refuses to load, that restriction cannot be fixed by this page.</div>
+<button class="card" onclick="openSite('https://example.com')">🌐<b>Example site</b><small>Embedding demo</small></button>
+<button class="card" onclick="openSite('https://www.wikipedia.org')">📚<b>Wikipedia</b><small>May block embedding</small></button>
+<button class="card" onclick="openSite('https://www.google.com')">🔎<b>Google</b><small>May block embedding</small></button>
+</div></section>
+<section class="framewrap" id="frameWrap"><iframe id="page" title="Website view" referrerpolicy="no-referrer"></iframe></section>
+</main><div class="notice">Some websites prohibit display inside another page or require their own app. CloudBrowse respects those restrictions; it cannot unlock blocked sites or bypass network controls.</div>
 <script>
-const address=document.getElementById('address'), frame=document.getElementById('page'), welcome=document.getElementById('welcome'), wrap=document.getElementById('frameWrap'), tabTitle=document.getElementById('tabTitle');
-let historyList=[], position=-1;
-function normalize(value){
- value=value.trim(); if(!value)return '';
- if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)){
-   if(value.includes('.')&&!value.includes(' ')) value='https://'+value;
-   else value='https://www.google.com/search?q='+encodeURIComponent(value);
- }
- try{const u=new URL(value);if(!['http:','https:'].includes(u.protocol))return '';return u.href}catch(e){return ''}
-}
-function navigate(){const url=normalize(address.value);if(!url){alert('Please enter a valid http or https address.');return}load(url,true)}
+const $=id=>document.getElementById(id), address=$('address'), frame=$('page');
+let tabs=[],active=0;
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
+let bookmarks=read('cb-bookmarks',[]),recent=read('cb-history',[]);
+function save(){localStorage.setItem('cb-bookmarks',JSON.stringify(bookmarks));localStorage.setItem('cb-history',JSON.stringify(recent))}
+function makeTab(){return {id:Date.now()+Math.random(),url:'',title:'New tab',history:[],pos:-1}}
+function newTab(){tabs.push(makeTab());active=tabs.length-1;renderTabs();showHome()}
+function renderTabs(){ $('tabs').innerHTML='';tabs.forEach((t,i)=>{let el=document.createElement('div');el.className='tab'+(i===active?' active':'');el.onclick=()=>switchTab(i);let dot=document.createElement('span');dot.textContent='●';dot.style.cssText='font-size:8px;color:#8294ff';let name=document.createElement('span');name.className='tabname';name.textContent=t.title;let close=document.createElement('button');close.className='tabclose';close.textContent='×';close.title='Close tab';close.onclick=e=>{e.stopPropagation();closeTab(i)};el.append(dot,name,close);$('tabs').append(el)});let plus=document.createElement('button');plus.className='newtab';plus.textContent='+';plus.title='New tab';plus.onclick=newTab;$('tabs').append(plus)}
+function switchTab(i){active=i;renderTabs();if(tabs[i].url)showPage(tabs[i].url,false);else showHome()}
+function closeTab(i){if(tabs.length===1){tabs[0]=makeTab();active=0}else{tabs.splice(i,1);if(active>=tabs.length)active=tabs.length-1;else if(i<active)active--}renderTabs();let t=tabs[active];t.url?showPage(t.url,false):showHome()}
+function normalize(v){v=v.trim();if(!v)return '';if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v)){v=v.includes('.')&&!v.includes(' ')?'https://'+v:'https://www.google.com/search?q='+encodeURIComponent(v)}try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
+function navigate(){let url=normalize(address.value);if(!url){alert('Enter a valid website address or search phrase.');return}load(url,true)}
 function openSite(url){address.value=url;load(url,true)}
-function load(url,push){
- frame.src=url;welcome.style.display='none';wrap.style.display='flex';
- address.value=url;tabTitle.textContent=new URL(url).hostname;
- if(push){historyList=historyList.slice(0,position+1);historyList.push(url);position=historyList.length-1}
-}
-function back(){if(position>0){position--;load(historyList[position],false)}}
-function forward(){if(position<historyList.length-1){position++;load(historyList[position],false)}}
-function reload(){if(frame.src)frame.contentWindow.location.reload()}
+function load(url,push){let t=tabs[active];t.url=url;t.title=new URL(url).hostname;if(push){t.history=t.history.slice(0,t.pos+1);t.history.push(url);t.pos=t.history.length-1;recent=[url,...recent.filter(x=>x!==url)].slice(0,40);save()}showPage(url,false);renderTabs()}
+function showPage(url){$('welcome').style.display='none';$('frameWrap').style.display='flex';frame.src=url;address.value=url;$('bookmarkBtn').textContent=bookmarks.includes(url)?'★':'☆';$('bookmarkBtn').classList.toggle('on',bookmarks.includes(url))}
+function showHome(){frame.src='about:blank';$('frameWrap').style.display='none';$('welcome').style.display='block';address.value='';$('bookmarkBtn').textContent='☆';$('bookmarkBtn').classList.remove('on')}
+function goHome(){tabs[active]=makeTab();renderTabs();showHome()}
+function goBack(){let t=tabs[active];if(t.pos>0){t.pos--;t.url=t.history[t.pos];showPage(t.url);renderTabs()}}
+function goForward(){let t=tabs[active];if(t.pos<t.history.length-1){t.pos++;t.url=t.history[t.pos];showPage(t.url);renderTabs()}}
+function reloadPage(){if(tabs[active].url)showPage(tabs[active].url)}
+function toggleBookmark(){let url=tabs[active].url;if(!url)return;if(bookmarks.includes(url))bookmarks=bookmarks.filter(x=>x!==url);else bookmarks.unshift(url);save();showPage(url)}
+function showBookmarks(){showList('Saved bookmarks',bookmarks)}
+function showHistory(){showList('Recent history',recent)}
+function showList(title,items){$('welcome').style.display='block';$('frameWrap').style.display='none';frame.src='about:blank';$('welcome').innerHTML='<div class="hero">✦</div><h1>'+title+'</h1><p>Choose an item to open it in this tab.</p><div id="items" style="display:grid;gap:8px;text-align:left"></div>';let box=$('items');if(!items.length){box.textContent='Nothing here yet.';return}items.forEach(url=>{let b=document.createElement('button');b.className='card';b.style.textAlign='left';b.textContent=url;b.onclick=()=>load(url,true);box.append(b)})}
 address.addEventListener('keydown',e=>{if(e.key==='Enter')navigate()});
-</script>
-</body></html>
+tabs=[makeTab()];renderTabs();
+</script></body></html>
