@@ -54,7 +54,26 @@ function normalize(v){v=v.trim();if(!v)return '';if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/
 function navigate(){let url=normalize(address.value);if(!url){alert('Enter a valid website address or search phrase.');return}load(url,true)}
 function openSite(url){address.value=url;load(url,true)}
 function load(url,push){let t=tabs[active];t.url=url;t.title=new URL(url).hostname;if(push){t.history=t.history.slice(0,t.pos+1);t.history.push(url);t.pos=t.history.length-1;recent=[url,...recent.filter(x=>x!==url)].slice(0,40);save()}showPage(url,false);renderTabs()}
-function showPage(url){$('welcome').style.display='none';$('frameWrap').style.display='flex';frame.src=url;address.value=url;$('bookmarkBtn').textContent=bookmarks.includes(url)?'★':'☆';$('bookmarkBtn').classList.toggle('on',bookmarks.includes(url))}
+functionfunction showPage(url,openNow=false){
+  $('welcome').style.display='block';
+  $('frameWrap').style.display='none';
+  frame.src='about:blank';
+  $('welcome').innerHTML =
+    '<div class="hero">🌐</div><h1>Website ready</h1>' +
+    '<p>Websites open in a separate tab because many sites block embedding.</p>' +
+    '<p id="destination" style="overflow-wrap:anywhere;color:#aebbd5"></p>' +
+    '<button class="card" id="openExternal">↗ Open website in new tab</button>';
+  $('welcome').querySelector('#destination').textContent=url;
+  $('welcome').querySelector('#openExternal').onclick=()=>openExternal(url);
+  address.value=url;
+  $('bookmarkBtn').textContent=bookmarks.includes(url)?'★':'☆';
+  $('bookmarkBtn').classList.toggle('on',bookmarks.includes(url));
+  if(openNow) openExternal(url);
+}
+function openExternal(url){
+  const opened=window.open(url,'_blank','noopener,noreferrer');
+  if(!opened) alert('Pop-up blocked. Allow pop-ups for CloudBrowse and try again.');
+}
 function showHome(){frame.src='about:blank';$('frameWrap').style.display='none';$('welcome').style.display='block';address.value='';$('bookmarkBtn').textContent='☆';$('bookmarkBtn').classList.remove('on')}
 function goHome(){tabs[active]=makeTab();renderTabs();showHome()}
 function goBack(){let t=tabs[active];if(t.pos>0){t.pos--;t.url=t.history[t.pos];showPage(t.url);renderTabs()}}
