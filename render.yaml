@@ -10,5 +10,5 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 20
-      - key: ALLOWED_ORIGIN
+      - key: ALLOWED_ORIGINS
         value: https://2023demon170.github.io
