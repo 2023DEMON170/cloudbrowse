@@ -128,21 +128,24 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&a
 function officialEmbedUrl(raw){
   try{
     const u=new URL(raw);
-    const host=u.hostname.toLowerCase().replace(/^www\\./,'');
+    const host=u.hostname.toLowerCase().replace(/^www\./,'');
+    const parts=u.pathname.split('/').filter(Boolean);
     if(host==='youtube.com' || host==='m.youtube.com' || host==='youtu.be'){
       let id='';
-      if(host==='youtu.be') id=u.pathname.split('/').filter(Boolean)[0]||'';
-      else if(u.pathname==='/watch') id=u.searchParams.get('v')||'';
-      else if(/^\\/(shorts|live|embed)\\//.test(u.pathname)) id=u.pathname.split('/')[2]||'';
+      if(host==='youtu.be') id=parts[0]||'';
+      else if(parts[0]==='watch') id=u.searchParams.get('v')||'';
+      else if(['shorts','live','embed'].includes(parts[0])) id=parts[1]||'';
       if(id && /^[a-zA-Z0-9_-]{6,20}$/.test(id)) return 'https://www.youtube-nocookie.com/embed/'+id;
     }
     if(host==='open.spotify.com'){
-      const match=u.pathname.match(/^\\/(track|album|playlist|episode|show)\\/([a-zA-Z0-9]+)\\/?$/);
-      if(match) return 'https://open.spotify.com/embed/'+match[1]+'/'+match[2]+'?utm_source=generator';
+      if(['track','album','playlist','episode','show'].includes(parts[0]) && parts[1] && /^[a-zA-Z0-9]+$/.test(parts[1])){
+        return 'https://open.spotify.com/embed/'+parts[0]+'/'+parts[1]+'?utm_source=generator';
+      }
     }
     if(host==='instagram.com'){
-      const match=u.pathname.match(/^\\/(p|reel|tv)\\/([a-zA-Z0-9_-]+)\\/?$/);
-      if(match) return 'https://www.instagram.com/'+match[1]+'/'+match[2]+'/embed/';
+      if(['p','reel','tv'].includes(parts[0]) && parts[1] && /^[a-zA-Z0-9_-]+$/.test(parts[1])){
+        return 'https://www.instagram.com/'+parts[0]+'/'+parts[1]+'/embed/';
+      }
     }
   }catch(_){}
   return '';
