@@ -27,7 +27,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)
 <div class="tabs" id="tabs"></div>
 <nav class="toolbar" aria-label="Browser controls">
 <button class="tool" title="Back" onclick="goBack()">‹</button><button class="tool" title="Forward" onclick="goForward()">›</button><button class="tool" title="Reload" onclick="reloadPage()">↻</button><button class="tool" title="Home" onclick="goHome()">⌂</button>
-<div class="addresswrap"><span>⌕</span><input id="address" class="address" placeholder="Enter a website address or search..." autocomplete="url" spellcheck="false"></div><button class="tool" id="bookmarkBtn" title="Bookmark this page" onclick="toggleBookmark()">☆</button><button class="go" onclick="navigate()">Go</button>
+<div class="addresswrap"><span>⌕</span><input id="address" class="address" placeholder="Search DuckDuckGo or enter a website address..." autocomplete="url" spellcheck="false"></div><button class="tool" id="bookmarkBtn" title="Bookmark this page" onclick="toggleBookmark()">☆</button><button class="go" onclick="navigate()">Go</button>
 </nav>
 <div class="toolsrow"><button onclick="showBookmarks()">★ Bookmarks</button><button onclick="showHistory()">◷ Recent history</button><button onclick="showGames()">🎮 Games</button><button onclick="showSettings()">⚙ Settings</button><span style="flex:1"></span><button onclick="newTab()">＋ New tab</button></div>
 <main>
@@ -54,7 +54,7 @@ function newTab(){tabs.push(makeTab());active=tabs.length-1;renderTabs();showHom
 function renderTabs(){ $('tabs').innerHTML='';tabs.forEach((t,i)=>{let el=document.createElement('div');el.className='tab'+(i===active?' active':'');el.onclick=()=>switchTab(i);let dot=document.createElement('span');dot.textContent='●';dot.style.cssText='font-size:8px;color:#8294ff';let name=document.createElement('span');name.className='tabname';name.textContent=t.title;let close=document.createElement('button');close.className='tabclose';close.textContent='×';close.title='Close tab';close.onclick=e=>{e.stopPropagation();closeTab(i)};el.append(dot,name,close);$('tabs').append(el)});let plus=document.createElement('button');plus.className='newtab';plus.textContent='+';plus.title='New tab';plus.onclick=newTab;$('tabs').append(plus)}
 function switchTab(i){active=i;renderTabs();if(tabs[i].url)showPage(tabs[i].url,false);else showHome()}
 function closeTab(i){if(tabs.length===1){tabs[0]=makeTab();active=0}else{tabs.splice(i,1);if(active>=tabs.length)active=tabs.length-1;else if(i<active)active--}renderTabs();let t=tabs[active];t.url?showPage(t.url,false):showHome()}
-function normalize(v){v=v.trim();if(!v)return '';if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v)){v=v.includes('.')&&!v.includes(' ')?'https://'+v:'https://www.google.com/search?q='+encodeURIComponent(v)}try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
+function normalize(v){v=v.trim();if(!v)return '';if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v)){v=v.includes('.')&&!v.includes(' ')?'https://'+v:'https://duckduckgo.com/?q='+encodeURIComponent(v)}try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
 function navigate(){let url=normalize(address.value);if(!url){alert('Enter a valid website address or search phrase.');return}load(url,true)}
 function openSite(url){address.value=url;load(url,true)}
 
@@ -98,7 +98,7 @@ function showHome(){
   $('welcome').style.display='block';
   $('welcome').innerHTML =
     '<div class="hero">🌙</div><h1>A quieter corner of the dark web</h1>' +
-    '<p>Open a site or search from the address bar. Your tabs, bookmarks and recent history stay on this device.</p>' +
+    '<p>Search with DuckDuckGo or enter a website address. Your tabs, bookmarks and recent history stay on this device.</p>' +
     '<div class="cards">' +
     '<button class="card" onclick="openSite(\'https://example.com\')">🌐<b>Example site</b><small>Embedding demo</small></button>' +
     '<button class="card" onclick="openSite(\'https://www.wikipedia.org\')">📚<b>Wikipedia</b><small>May block embedding</small></button>' +
