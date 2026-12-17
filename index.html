@@ -17,7 +17,7 @@ header{height:55px;display:flex;align-items:center;gap:11px;padding:0 17px;backg
 .go{height:36px;padding:0 17px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:750;cursor:pointer}
 main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}.welcome{margin:auto;width:min(680px,calc(100% - 34px));text-align:center;padding:28px 0}.welcome.home-bg{margin:0;width:100%;height:100%;max-width:none;padding:42px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;background-image:linear-gradient(rgba(5,8,15,.66),rgba(5,8,15,.78)),url('rickys-car.webp');background-size:cover;background-position:center 48%;background-repeat:no-repeat}.welcome.home-bg h1{color:#fff;text-shadow:0 2px 12px #000}.welcome.home-bg p{color:#e0e5ef;text-shadow:0 1px 8px #000}.welcome.home-bg .cards{width:min(760px,100%)}.welcome.home-bg .card{background:rgba(12,17,27,.82);backdrop-filter:blur(5px);border-color:rgba(220,230,255,.25)}.hero{font-size:38px}.welcome h1{font-size:25px;margin:8px 0}.welcome p{margin:0 auto 22px;color:var(--muted);max-width:500px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.card{padding:15px 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);cursor:pointer}.card:hover{border-color:#7586ed;background:#19243b}.card b{display:block;margin-top:7px}.card small{color:var(--muted)}
-.framewrap{display:none;flex:1;min-height:0}.framewrap iframe{height:100%;width:100%;border:0;background:white}
+.framewrap{display:none;flex:1;min-height:0;flex-direction:column}.framehint{padding:7px 12px;background:#182238;border-bottom:1px solid var(--line);color:#c5cee3;font-size:11px}.framehint button{margin-left:8px;border:0;border-radius:7px;padding:5px 9px;background:var(--accent);color:#101426;font-weight:700;cursor:pointer}.framewrap iframe{flex:1;min-height:0;width:100%;border:0;background:white}
 .toolsrow{display:flex;align-items:center;gap:8px;padding:7px 13px;background:#0e1523;border-bottom:1px solid var(--line);min-height:38px}.toolsrow button{border:0;background:transparent;color:#b9c5df;cursor:pointer;font-size:12px}.toolsrow button:hover{color:white}.toolsrow .saved{color:var(--good)}
 .searchbox{display:flex;gap:8px;max-width:620px;margin:22px auto}.searchbox input{flex:1;min-width:0;padding:13px 15px;border-radius:12px;border:1px solid #34415f;background:#0b1220;color:white;font:inherit}.searchbox button,.primary{padding:11px 18px;border:0;border-radius:11px;background:var(--accent);color:#101426;font-weight:800;cursor:pointer}.page{width:min(850px,calc(100% - 34px));margin:25px auto}.page h1{text-align:left}.page p{color:var(--muted)}.cards{grid-template-columns:repeat(4,1fr)}.gameboard{display:grid;grid-template-columns:repeat(3,82px);gap:8px;justify-content:center;margin:22px}.cell{height:82px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:white;font-size:30px;cursor:pointer}.settingsrow{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.settingsrow button{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:white;cursor:pointer}body[data-theme="blue"]{--bg:#07121c;--panel:#102334;--panel2:#19334a;--line:#2b4a65;--accent:#65c4ee}body[data-theme="purple"]{--bg:#100b19;--panel:#1d1429;--panel2:#2a1d3b;--line:#49335f;--accent:#bb8cff}.notice{padding:8px 12px;background:#141d2e;border-top:1px solid var(--line);color:#aebbd5;font-size:11px;text-align:center}
 @media(max-width:560px){.tag{display:none}.toolbar{gap:3px;padding:7px}.tool{width:29px}.cards{grid-template-columns:1fr}.welcome{padding:18px 0}.hero{font-size:30px}.tab{min-width:105px}}
@@ -37,7 +37,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)
 <button class="card" onclick="openSite('https://www.wikipedia.org')">📚<b>Wikipedia</b><small>May block embedding</small></button>
 <button class="card" onclick="openSite('https://www.google.com')">🔎<b>Google</b><small>May block embedding</small></button>
 </div></section>
-<section class="framewrap" id="frameWrap"><iframe id="page" title="Website view" referrerpolicy="no-referrer"></iframe></section>
+<section class="framewrap" id="frameWrap"><div class="framehint">If this page is blank or refuses to load, the website may block being shown inside another site. <button id="openExternal" type="button">Open this page in a new browser tab ↗</button></div><iframe id="page" title="Website view" referrerpolicy="no-referrer"></iframe></section>
 </main><div class="notice">Some websites block display inside another page, so they open in a separate tab. Trailer Park Internet does not bypass website or network restrictions.</div>
 <script>
 const $=id=>document.getElementById(id), address=$('address'), frame=$('page');
@@ -71,25 +71,14 @@ function load(url,push){
   renderTabs();
 }
 
-function showPage(url,openNow=false){
-  $('welcome').style.display='block';
-  $('frameWrap').style.display='none';
-  frame.src='about:blank';
-
-  $('welcome').innerHTML =
-    '<div class="hero">🌐</div><h1>Website ready</h1>' +
-    '<p>Websites open in a separate tab because many sites block embedding.</p>' +
-    '<p id="destination" style="overflow-wrap:anywhere;color:#aebbd5"></p>' +
-    '<button class="card" id="openExternal">↗ Open website in new tab</button>';
-
-  $('welcome').querySelector('#destination').textContent=url;
-  $('welcome').querySelector('#openExternal').onclick=()=>openExternal(url);
-
+function showPage(url){
+  $('welcome').style.display='none';
+  $('frameWrap').style.display='flex';
+  frame.src=url;
   address.value=url;
   $('bookmarkBtn').textContent=bookmarks.includes(url)?'★':'☆';
   $('bookmarkBtn').classList.toggle('on',bookmarks.includes(url));
-
-  if(openNow) openExternal(url);
+  $('openExternal').onclick=()=>openExternal(url);
 }
 
 
@@ -104,7 +93,7 @@ function showHome(){
   $('frameWrap').style.display='none';
   $('welcome').style.display='block';
   $('welcome').innerHTML =
-    '<div class="hero">🌙</div><h1>A quieter corner of the web.</h1>' +
+    '<div class="hero">🌙</div><h1>A quieter corner of the dark web</h1>' +
     '<p>Open a site or search from the address bar. Your tabs, bookmarks and recent history stay on this device.</p>' +
     '<div class="cards">' +
     '<button class="card" onclick="openSite(\'https://example.com\')">🌐<b>Example site</b><small>Embedding demo</small></button>' +
