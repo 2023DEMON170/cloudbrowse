@@ -6,11 +6,11 @@ const cheerio = require("cheerio");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "https://2023demon170.github.io";
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || process.env.ALLOWED_ORIGIN || "https://2023demon170.github.io").split(",").map(origin => origin.trim()).filter(Boolean);
 
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors({ origin: ALLOWED_ORIGIN }));
+app.use(cors({ origin(origin, callback) { if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null, true); return callback(new Error("Origin is not allowed by CORS")); } }));
 app.use("/api/", rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false }));
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, service: "Trailer Park Internt Search" }));
