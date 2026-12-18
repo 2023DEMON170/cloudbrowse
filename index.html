@@ -69,6 +69,7 @@ header,.tabs,.toolbar,.toolsrow,main,.notice{margin-left:0}
   <button class="sidebtn" data-section="Linkgen" onclick="openSection('Linkgen')"><span class="ico">🔗</span><span class="side-label">Linkgen</span></button>
   <button class="sidebtn" data-section="Shop" onclick="openSection('Shop')"><span class="ico">🛍</span><span class="side-label">Shop</span></button>
   <div class="side-spacer"></div>
+  <button class="sidebtn" data-section="Browser Sessions" onclick="showBrowserSessions()"><span class="ico">▣</span><span class="side-label">Browser Sessions</span></button>
   <button class="sidebtn" data-section="Browser Lab" onclick="showBrowserLab()"><span class="ico">🧪</span><span class="side-label">Browser Lab</span></button>\n  <button class="sidebtn" data-section="Proxy Lab" onclick="showProxyLab()"><span class="ico">⇄</span><span class="side-label">Proxy Lab</span></button>
   <button class="sidebtn" data-section="Network" onclick="showNetwork()"><span class="ico">◉</span><span class="side-label">Network</span></button>
   <button class="sidebtn" onclick="showSettings()"><span class="ico">⚙</span><span class="side-label">Settings</span></button>
@@ -249,6 +250,16 @@ async function checkNetwork(){
   results.forEach((r,i)=>{const card=document.createElement('div');card.className='netcard';const name=document.createElement('strong');name.textContent=(i<appList.length?'App host · ':'Search API · ')+r.url;const status=document.createElement('div');status.className='netstatus '+(r.ok?'online':'offline');status.textContent=(r.ok?'● Online':'● Offline')+' · '+r.ms+' ms · '+r.detail;card.append(name,status);box.append(card)});
   $('networkChecked').textContent='Checked '+new Date().toLocaleTimeString();
   return results;
+}
+function showBrowserSessions(){
+  document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section==='Browser Sessions'));
+  $('resultsPage').style.display='none';$('frameWrap').style.display='none';$('frames').querySelectorAll('iframe').forEach(el=>el.style.display='none');
+  $('welcome').classList.remove('home-bg');$('welcome').style.display='block';
+  $('welcome').innerHTML='<div class="page"><h1>▣ Browser Sessions</h1><p>A Chromebook-friendly workspace for browser-session development. This first milestone adds the session dashboard and a safe compatibility preview. It is not yet a remote browser, and it does not tunnel or disguise network traffic.</p><div class="netcard"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Session status</h2><span class="netstatus">● Remote service not connected</span></div><p id="sessionStatus" class="backendNote">No remote browser provider has been configured. Nothing is running remotely and no account credentials are collected here.</p><div class="networkactions"><button class="primary" id="sessionDemo">Load permitted demo</button><button id="sessionOpen">Open demo in Chrome ↗</button><button id="sessionReset">Reset preview</button></div></div><div class="netcard" style="margin-top:14px"><h2>Browser display preview</h2><p>This preview uses your current Chrome browser and an ordinary iframe. It demonstrates the layout only; sites can still refuse embedding.</p><iframe id="sessionPreview" title="Browser session compatibility preview" src="about:blank" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:420px;border:1px solid var(--line);border-radius:10px;background:white"></iframe></div><div class="netcard" style="margin-top:14px"><h2>What comes next</h2><ol style="color:var(--muted);line-height:1.8"><li>Choose a legitimate hosted-browser provider and review its Chromebook/browser support, privacy terms, and costs.</li><li>Connect it through a server-side session API; provider secrets must stay on the server, never in this page.</li><li>Add isolated sessions, visible session controls, and a clear disconnect/reset action.</li><li>Test only permitted destinations. This feature will not bypass school or workplace filtering.</li></ol></div><p class="backendNote">Netflix playback is not part of this preview. Protected streaming requires a provider and device environment explicitly compatible with Netflix DRM and Netflix service requirements.</p></div>';
+  const demo='https://example.com/';
+  $('sessionDemo').onclick=()=>{const frame=$('sessionPreview');frame.src=demo;$('sessionStatus').textContent='Compatibility preview loaded from '+demo+' in your current Chrome browser. This is not a remote session.'};
+  $('sessionOpen').onclick=()=>openExternal(demo);
+  $('sessionReset').onclick=()=>{$('sessionPreview').src='about:blank';$('sessionStatus').textContent='Preview reset. No remote browser session was created.'};
 }
 function showBrowserLab(){
   document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section==='Browser Lab'));
