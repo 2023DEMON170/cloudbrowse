@@ -1,4 +1,4 @@
-const CACHE_NAME = "trailer-park-internt-v3";
+const CACHE_NAME = "trailer-park-internt-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
