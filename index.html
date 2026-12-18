@@ -61,6 +61,8 @@ header,.tabs,.toolbar,.toolsrow,main,.notice{margin-left:0}
   <button class="sidebtn" data-section="Games" onclick="openSection('Games')"><span class="ico">🎮</span><span class="side-label">Games</span></button>
   <button class="sidebtn" data-section="Music" onclick="openSection('Music')"><span class="ico">♫</span><span class="side-label">Music</span></button>
   <button class="sidebtn" data-section="Movies" onclick="openSection('Movies')"><span class="ico">🎬</span><span class="side-label">Movies</span></button>
+  <button class="sidebtn" data-section="Netflix" onclick="showFocusHub(&quot;Netflix&quot;)"><span class="ico">▶</span><span class="side-label">Netflix</span></button>
+  <button class="sidebtn" data-section="Marketplace" onclick="showFocusHub(&quot;Marketplace&quot;)"><span class="ico">🛍</span><span class="side-label">Marketplace</span></button>
   <button class="sidebtn" data-section="AI" onclick="openSection('AI')"><span class="ico">✧</span><span class="side-label">AI</span></button>
   <button class="sidebtn" data-section="Chat" onclick="openSection('Chat')"><span class="ico">💬</span><span class="side-label">Chat</span></button>
   <button class="sidebtn" data-section="VMs" onclick="openSection('VMs')"><span class="ico">▣</span><span class="side-label">VMs</span></button>
@@ -331,6 +333,22 @@ async function monitorCurrentHost(){
   for(const candidate of ownedAppDomains){const check=await probeUrl(candidate,'/');if(check.ok){const next=new URL(candidate+'/');next.search=location.search;next.hash=location.hash;location.replace(next.href);return;}}
 }
 
+
+function showFocusHub(which){
+  const isNetflix=which==='Netflix';
+  const target=isNetflix?'https://www.netflix.com/':'https://www.facebook.com/marketplace/';
+  const title=isNetflix?'Netflix':'Facebook Marketplace';
+  document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===which));
+  $('resultsPage').style.display='none';$('frameWrap').style.display='none';$('frames').querySelectorAll('iframe').forEach(el=>el.style.display='none');
+  $('welcome').classList.remove('home-bg');$('welcome').style.display='block';
+  const details=isNetflix
+    ? '<p>Stream through Netflix’s official website. Sign in directly with Netflix; Trailer Park Internt never handles your password or payment details.</p><div class="netcard"><h2>Playback compatibility</h2><p>Netflix uses protected video playback (DRM), so full playback is expected to work in Chrome itself rather than an embedded frame. If the in-app view is blank, use Open Netflix in Chrome.</p></div><div class="netcard"><h2>Quick launch</h2><p>Open the official Netflix site in a normal Chrome tab for the most reliable playback.</p></div>'
+    : '<p>Browse local listings through Facebook’s official Marketplace. Sign in directly with Facebook; Trailer Park Internt never handles your password or messages.</p><div class="netcard"><h2>Marketplace compatibility</h2><p>Facebook may restrict embedded views and requires its own session. If the in-app view does not load correctly, open Marketplace in Chrome.</p></div><div class="netcard"><h2>Quick launch</h2><p>Open the official Marketplace page. Location, account access, and listing availability are controlled by Facebook.</p></div>';
+  $('welcome').innerHTML='<div class="page"><h1>'+(isNetflix?'▶':'🛍')+' '+title+'</h1>'+details+'<div class="networkactions"><button class="primary" id="focusLaunch">Open '+title+' in Chrome ↗</button><button id="focusInApp">Try in Trailer Park Internt</button></div><p class="backendNote">Official destination: '+target+' Third-party login, playback, listings, and access policies remain controlled by the service.</p><button onclick="showHome()">Back home</button></div>';
+  $('focusLaunch').onclick=()=>openExternal(target);
+  $('focusInApp').onclick=()=>openSite(target);
+}
+
 function openSection(section){
   document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section===section));
   if(section==='Home'){goHome();return}
@@ -361,8 +379,8 @@ function showHome(){
     '<div class="cards">' +
     '<button class="card" onclick="openSite(\'https://chatgpt.com\')">🤖<b>ChatGPT</b><small>AI assistant</small></button>' +
     '<button class="card" onclick="openSite(\'https://gemini.google.com\')">✨<b>Google Gemini</b><small>AI assistant</small></button>' +
-    '<button class="card" onclick="openSite(\'https://www.netflix.com\')">🎬<b>Netflix</b><small>Streaming</small></button>' +
-    '<button class="card" onclick="openSite(\'https://www.facebook.com\')">👥<b>Facebook</b><small>Social</small></button>' +
+    '<button class="card" onclick="showFocusHub(\'Netflix\')">🎬<b>Netflix</b><small>Featured · Streaming</small></button>' +
+    '<button class="card" onclick="showFocusHub(\'Marketplace\')">🛍<b>Facebook Marketplace</b><small>Featured · Local listings</small></button>' +
     '<button class="card" onclick="openSite(\'https://www.wikipedia.org\')">📚<b>Wikipedia</b><small>Reference</small></button>' +
     '<button class="card" onclick="openSite(\'https://www.google.com\')">🔎<b>Google</b><small>Search</small></button>' +
     '<button class="card" onclick="openSite(\'https://www.youtube.com\')">▶<b>YouTube</b><small>Videos</small></button>' +
