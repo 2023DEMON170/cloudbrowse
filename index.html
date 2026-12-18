@@ -342,12 +342,13 @@ function showFocusHub(which){
   $('resultsPage').style.display='none';$('frameWrap').style.display='none';$('frames').querySelectorAll('iframe').forEach(el=>el.style.display='none');
   $('welcome').classList.remove('home-bg');$('welcome').style.display='block';
   const details=isNetflix
-    ? '<p>Netflix opens as a normal top-level website in a new Chrome tab. This supports Netflix’s own sign-in and protected playback flow.</p>'
-    : '<p>Marketplace opens as a normal top-level Facebook page in a new Chrome tab, rather than inside an embedded frame. Facebook can then use its normal Chrome sign-in, cookies, permissions, and location settings.</p>';
-  const sessionNote=isNetflix
-    ? 'Netflix sign-in and protected playback are handled directly by Netflix in Chrome.'
-    : 'Marketplace uses the cookies and Facebook login of the Chrome profile that opens it. To use a separate Facebook login, open Chrome with a separate browser profile first; a webpage cannot create or control isolated Chrome profiles.';
-  $('welcome').innerHTML='<div class="page"><h1>'+(isNetflix?'▶':'🛍')+' '+title+'</h1>'+details+'<div class="netcard"><h2>Normal browser mode</h2><p>'+sessionNote+'</p></div><div class="networkactions"><button class="primary" id="focusLaunch">Open '+title+' in a new Chrome tab ↗</button></div><p class="backendNote">Official destination: '+target+' Trailer Park Internt does not proxy the service or handle its login credentials.</p><button onclick="showHome()">Back home</button></div>';
+    ? '<p>Try Netflix inside Trailer Park Internt first. Netflix protected playback and sign-in may require a normal Chrome tab.</p>'
+    : '<p>Try Facebook Marketplace inside Trailer Park Internt first. Facebook may refuse embedded browsing or require a fresh sign-in. If it does, use the Chrome option below.</p>';
+  const limitations=isNetflix
+    ? 'Netflix controls DRM, playback, and whether its pages can be embedded. An in-app frame cannot override those restrictions.'
+    : 'Facebook controls its login, cookies, location, and embedding policy. The in-app view uses the browser session available to this page; it cannot create an isolated Facebook or Chrome profile.';
+  $('welcome').innerHTML='<div class="page"><h1>'+(isNetflix?'▶':'🛍')+' '+title+'</h1>'+details+'<div class="netcard"><h2>Browser options</h2><p>'+limitations+'</p></div><div class="networkactions"><button class="primary" id="focusInApp">Try inside Trailer Park Internt</button><button id="focusLaunch">Open in a new Chrome tab ↗</button></div><p class="backendNote">Official destination: '+target+' Trailer Park Internt does not proxy the service or handle your login credentials.</p><button onclick="showHome()">Back home</button></div>';
+  $('focusInApp').onclick=()=>openSite(target);
   $('focusLaunch').onclick=()=>openExternal(target);
 }
 function openSection(section){
