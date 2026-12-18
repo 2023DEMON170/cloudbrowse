@@ -67,7 +67,7 @@ header,.tabs,.toolbar,.toolsrow,main,.notice{margin-left:0}
   <button class="sidebtn" data-section="Linkgen" onclick="openSection('Linkgen')"><span class="ico">🔗</span><span class="side-label">Linkgen</span></button>
   <button class="sidebtn" data-section="Shop" onclick="openSection('Shop')"><span class="ico">🛍</span><span class="side-label">Shop</span></button>
   <div class="side-spacer"></div>
-  <button class="sidebtn" data-section="Browser Lab" onclick="showBrowserLab()"><span class="ico">🧪</span><span class="side-label">Browser Lab</span></button>
+  <button class="sidebtn" data-section="Browser Lab" onclick="showBrowserLab()"><span class="ico">🧪</span><span class="side-label">Browser Lab</span></button>\n  <button class="sidebtn" data-section="Proxy Lab" onclick="showProxyLab()"><span class="ico">⇄</span><span class="side-label">Proxy Lab</span></button>
   <button class="sidebtn" data-section="Network" onclick="showNetwork()"><span class="ico">◉</span><span class="side-label">Network</span></button>
   <button class="sidebtn" onclick="showSettings()"><span class="ico">⚙</span><span class="side-label">Settings</span></button>
 </aside>
@@ -270,7 +270,50 @@ function runBrowserLabTest(){
   setTimeout(()=>{frame.src=target},50);
 }
 
-function showNetwork(){
+
+async function showProxyLab(){
+  document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section==='Proxy Lab'));
+  $('resultsPage').style.display='none';$('frameWrap').style.display='none';$('welcome').classList.remove('home-bg');$('welcome').style.display='block';
+  $('welcome').innerHTML='<div class="page"><h1>⇄ Proxy & routing lab</h1><p>Reverse-proxy routes are fixed by the server operator in Render. This lab only exposes origins explicitly configured and authorised by you; it is not an open proxy.</p><div class="netcard"><h2>Configured domain routes</h2><p>Each route maps a short ID to one HTTPS origin configured on the backend.</p><div id="proxyRoutes" class="networkgrid">Loading configured routes…</div><p id="proxyRouteStatus" class="backendNote"></p></div><div class="netcard" style="margin-top:14px"><h2>DNS & HTTP header diagnostics</h2><p>Choose a configured route to inspect its public DNS answers and selected response headers, including CSP and X-Frame-Options.</p><select id="diagRoute" style="width:100%;padding:10px;background:#0b1220;color:white;border:1px solid var(--line);border-radius:9px"><option value="">No routes loaded</option></select><div class="networkactions"><button class="primary" id="runDiagnostics">Run diagnostics</button></div><pre id="diagOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd4e9;font-size:12px"></pre></div><div class="netcard" style="margin-top:14px"><h2>Controlled filter simulator</h2><p>This runs locally in your browser. It does not contact a filter or alter network traffic. Add domain names to simulate a blocklist.</p><label for="simBlocked" style="display:block;margin:10px 0 5px">Blocked domains (one per line)</label><textarea id="simBlocked" class="netinput" placeholder="example.com&#10;social.example">'+escapeHtml(read('tpi-sim-blocked',[]).join('\n'))+'</textarea><label for="simUrl" style="display:block;margin:12px 0 5px">Test URL</label><input id="simUrl" style="width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0b1220;color:white" placeholder="https://example.com/page"><div class="networkactions"><button class="primary" id="saveSimRules">Save simulator rules</button><button id="testSim">Evaluate URL</button></div><div id="simResult" class="netstatus">Ready to test a URL against your local rules.</div></div><p class="backendNote">Proxy restrictions: HTTPS origins only, fixed server-side route IDs, GET/HEAD only, no forwarded cookies or credentials, no open redirects, and private/reserved DNS addresses are rejected. Upstream security headers are not stripped. Use only websites you own or have explicit permission to proxy.</p><button class="primary" onclick="showHome()">Back home</button></div>';
+  const routesBox=$('proxyRoutes'),select=$('diagRoute'),status=$('proxyRouteStatus');
+  try{
+    const response=await fetch(searchBackend.replace(/\/$/,'')+'/api/routes',{signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw new Error('Backend returned HTTP '+response.status);
+    const data=await response.json();const routes=Array.isArray(data.routes)?data.routes:[];
+    routesBox.innerHTML='';
+    select.innerHTML='<option value="">Choose a configured route</option>';
+    if(!routes.length){routesBox.textContent='No routes configured yet. Add PROXY_ROUTES to your Render service environment to enable this section.';}
+    routes.forEach(route=>{
+      const card=document.createElement('div');card.className='netcard';
+      const name=document.createElement('strong');name.textContent=route.id+' · '+route.origin;
+      const path=document.createElement('div');path.className='netstatus';path.textContent='Proxy path: '+route.proxyPath;
+      const open=document.createElement('button');open.className='primary';open.textContent='Open route';open.style.marginTop='9px';
+      const proxyUrl=searchBackend.replace(/\/$/,'')+route.proxyPath;
+      open.onclick=()=>openExternal(proxyUrl);
+      const copy=document.createElement('button');copy.textContent='Copy route URL';copy.style.margin='9px 0 0 8px';copy.onclick=()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(proxyUrl).then(()=>status.textContent='Copied '+proxyUrl).catch(()=>status.textContent=proxyUrl);else status.textContent=proxyUrl};
+      card.append(name,path,open,copy);routesBox.append(card);
+      const option=document.createElement('option');option.value=route.id;option.textContent=route.id+' — '+route.origin;select.append(option);
+    });
+    status.textContent=routes.length+' configured route(s) loaded from '+searchBackend;
+  }catch(error){routesBox.textContent='Could not load routes: '+error.message;status.textContent='Check the Render backend address and deployment.'}
+  $('runDiagnostics').onclick=runProxyDiagnostics;
+  $('saveSimRules').onclick=()=>{const rules=$('simBlocked').value.split(/[\n,]+/).map(x=>x.trim().toLowerCase().replace(/^\*\./,'')).filter(x=>/^(?:[a-z0-9-]+\.)*[a-z0-9-]+$/.test(x));localStorage.setItem('tpi-sim-blocked',JSON.stringify([...new Set(rules)]));$('simResult').textContent='Saved '+rules.length+' local block rule(s).';};
+  $('testSim').onclick=runFilterSimulation;
+}
+async function runProxyDiagnostics(){
+  const id=$('diagRoute').value,output=$('diagOutput');
+  if(!id){output.textContent='Choose a configured route first.';return;}
+  output.textContent='Resolving DNS and requesting response headers…';
+  try{const response=await fetch(searchBackend.replace(/\/$/,'')+'/api/diagnostics/'+encodeURIComponent(id),{signal:AbortSignal.timeout(15000)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Diagnostics failed');output.textContent=JSON.stringify(data,null,2);}
+  catch(error){output.textContent='Diagnostics unavailable: '+error.message;}
+}
+function runFilterSimulation(){
+  const raw=$('simUrl').value.trim();let host='';
+  try{host=new URL(raw.includes('://')?raw:'https://'+raw).hostname.toLowerCase();}catch{$('simResult').textContent='Enter a valid domain or URL.';return;}
+  const rules=read('tpi-sim-blocked',[]);const matched=rules.find(rule=>host===rule||host.endsWith('.'+rule));
+  $('simResult').textContent=matched?'SIMULATED BLOCK · '+host+' matches rule '+matched:'SIMULATED ALLOW · '+host+' does not match your local rules.';
+}
+\nfunction showNetwork(){
   document.querySelectorAll('.sidebtn[data-section]').forEach(b=>b.classList.toggle('active',b.dataset.section==='Network'));
   $('resultsPage').style.display='none';$('frameWrap').style.display='none';$('welcome').classList.remove('home-bg');$('welcome').style.display='block';
   $('welcome').innerHTML='<div class="page"><h1>◉ Network & domain health</h1><p>Monitor your app hosting and search API. Add only alternate domains and services that you own or are authorised to operate.</p><div class="networkactions"><button class="primary" id="checkNetworkBtn">Check all domains</button><span id="networkChecked" class="netstatus">Not checked yet</span></div><div id="networkResults" class="networkgrid"><div class="netcard">Run a check to see which services are online.</div></div><h2>Your app domains</h2><p>One address is included automatically: the site currently serving this app. Add your own alternate deployments below, one per line. Failover can only use a domain that has already been deployed.</p><textarea id="appDomainsInput" class="netinput" placeholder="https://your-other-domain.example">'+escapeHtml(ownedAppDomains.join('\\n'))+'</textarea><h2>Search API backup addresses</h2><p>The app will try the primary Render service first, then these backups if search fails.</p><textarea id="apiDomainsInput" class="netinput" placeholder="https://your-backup-api.example">'+escapeHtml(searchBackends.join('\\n'))+'</textarea><div class="networkactions"><button class="primary" id="saveNetworkBtn">Save domain settings</button><button id="networkHomeBtn">Back home</button></div><p class="backendNote">Automatic search failover is enabled. App-host checks are diagnostic; switching the app itself requires a working alternate deployment. A status check cannot guarantee that a third-party site permits embedding.</p></div>';
