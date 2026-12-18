@@ -95,12 +95,12 @@ header,.tabs,.toolbar,.toolsrow,main,.notice{margin-left:0}
 <script>
 const $=id=>document.getElementById(id), address=$('address');
 let tabs=[],active=0,currentUrl='';
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
 let searchBackend=localStorage.getItem('tpi-search-backend')||'https://trayler-prk-internt.onrender.com';
 let searchBackends=read('tpi-search-backends',[]);
 let ownedAppDomains=read('tpi-owned-app-domains',['https://trailer-park-internt-backup.pages.dev']);
 let networkResults=[];
 let appFailureCount=0;
-const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
 let bookmarks=read('cb-bookmarks',[]),recent=read('cb-history',[]);
 function save(){localStorage.setItem('cb-bookmarks',JSON.stringify(bookmarks));localStorage.setItem('cb-history',JSON.stringify(recent))}
 function makeTab(){return {id:Date.now()+Math.random(),url:'',title:'New tab',history:[],pos:-1}}
