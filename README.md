@@ -33,9 +33,25 @@ To add app-host redundancy, deploy this static app to another hosting provider/d
 
 Only add domains you own or are authorised to operate. Hosting the app on multiple domains improves availability; it does not make third-party sites allow iframe embedding or change network access rules.
 
-## Reverse proxy experiments
+## Proxy, routing, and network research lab
 
-The current Render service is a search API, not a general-purpose proxy. A reverse proxy should only be added for sites you own or have explicit permission to integrate. To build and test a working integration, configure the exact authorised upstream host(s), authentication method (if any), and content types that the integration needs; do not expose an unrestricted URL-fetch endpoint.
+The **Proxy Lab** adds four controlled tools:
+
+- **Allowlisted reverse proxy:** `/api/proxy/:route/*` forwards GET/HEAD requests to a fixed HTTPS origin configured by the service operator. It does not accept arbitrary destination URLs, forward browser cookies or credentials, strip upstream security headers, or follow redirects.
+- **Domain routing:** named route IDs map to exact upstream origins. Configure them in Render using the `PROXY_ROUTES` environment variable as JSON, for example `{"demo":"https://your-owned-domain.example"}`. The browser then lists the route as `https://YOUR-RENDER-HOST/api/proxy/demo/`.
+- **DNS and header diagnostics:** `/api/diagnostics/:route` reports the configured host's DNS answers, HTTP status, and selected headers such as Content-Security-Policy and X-Frame-Options. It measures the Render server's network path, which may differ from a visitor's network.
+- **Controlled filter simulator:** the Proxy Lab lets you save a local domain blocklist and evaluate test URLs. This is a simulation only; it does not change DNS, device settings, or real network filtering.
+
+Only configure websites you own or have explicit permission to proxy. Use HTTPS origins. The proxy supports GET/HEAD only; some sites will not work because they rely on redirects, cookies, scripts, absolute asset paths, or other origin-specific behavior. Their Content-Security-Policy and X-Frame-Options headers remain intact. This is not an open proxy and is not designed to evade network access controls.
+
+### Enable an authorised test route
+
+1. Open the Render service **Trayler Prk Internt** → **Environment**.
+2. Add `PROXY_ROUTES` with a JSON value such as `{"demo":"https://your-owned-domain.example"}` (replace this with a domain you control).
+3. Save and redeploy the service.
+4. In Trailer Park Internt, open **Proxy Lab**. The configured route will appear with an Open route action; choose it to test the proxy. Use DNS & HTTP header diagnostics to inspect the same route.
+
+If you later add another authorised test site, add another ID/value pair to the JSON object. Keep route IDs simple (letters, numbers, hyphens). Never place passwords, API keys, or session tokens in this setting.
 
 
 ## Backup hosting
