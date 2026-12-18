@@ -11,4 +11,4 @@ services:
       - key: NODE_VERSION
         value: 20
       - key: ALLOWED_ORIGINS
-        value: https://2023demon170.github.io
+        value: https://2023demon170.github.io,https://trailer-park-internt-backup.pages.dev
