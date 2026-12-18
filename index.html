@@ -96,7 +96,7 @@ const $=id=>document.getElementById(id), address=$('address');
 let tabs=[],active=0,currentUrl='';
 let searchBackend=localStorage.getItem('tpi-search-backend')||'https://trayler-prk-internt.onrender.com';
 let searchBackends=read('tpi-search-backends',[]);
-let ownedAppDomains=read('tpi-owned-app-domains',[]);
+let ownedAppDomains=read('tpi-owned-app-domains',['https://trailer-park-internt-backup.pages.dev']);
 let networkResults=[];
 let appFailureCount=0;
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
